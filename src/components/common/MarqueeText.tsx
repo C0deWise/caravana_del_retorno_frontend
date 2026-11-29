@@ -50,9 +50,15 @@ export function MarqueeText({
     const timeoutId = setTimeout(checkOverflow, 100);
     window.addEventListener("resize", checkOverflow);
 
+    const observer = new ResizeObserver(checkOverflow);
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+
     return () => {
       clearTimeout(timeoutId);
       window.removeEventListener("resize", checkOverflow);
+      observer.disconnect();
     };
   }, [text, speed, minDuration]);
 
@@ -62,7 +68,7 @@ export function MarqueeText({
         ref={textRef}
         style={isOverflowing ? marqueeStyle : undefined}
         className={`${className} ${
-          isOverflowing ? "animate-marquee" : "truncate"
+          isOverflowing ? "animate-marquee" : "whitespace-nowrap inline-block"
         }`}
       >
         {text}
