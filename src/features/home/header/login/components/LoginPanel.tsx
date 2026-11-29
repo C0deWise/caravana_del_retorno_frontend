@@ -39,7 +39,6 @@ export default function LoginPanel({ isVisible = true, isMobile = false, onClose
 
   const panelContent = (
     <div
-      onClick={(e) => isMobile && e.stopPropagation()}
       className={
         isMobile
           ? `relative w-full max-w-[92%] sm:max-w-[450px] md:max-w-[500px] lg:max-w-[600px] max-h-[95dvh] overflow-y-auto rounded-3xl bg-primary/95 backdrop-blur-3xl border border-white/20 px-5 sm:px-8 pt-14 pb-6 sm:pb-8 shadow-2xl transition-all duration-300 ${
@@ -165,8 +164,19 @@ export default function LoginPanel({ isVisible = true, isMobile = false, onClose
         className={`fixed inset-0 z-[100] flex items-center justify-center p-4 bg-black/70 backdrop-blur-md transition-all duration-300 ${
           isVisible ? "opacity-100 visible pointer-events-auto" : "opacity-0 invisible pointer-events-none"
         }`}
-        onClick={onClose}
       >
+        {/*
+          Fondo: tocarlo cierra el panel. Es un botón (no un div con clic) para
+          que sea accesible; queda detrás del panel, así los clics dentro del
+          panel no lo cierran. Con teclado se cierra con el botón "X".
+        */}
+        <button
+          type="button"
+          tabIndex={-1}
+          aria-label="Cerrar inicio de sesión"
+          onClick={onClose}
+          className="absolute inset-0 cursor-default"
+        />
         {panelContent}
       </div>,
       document.body

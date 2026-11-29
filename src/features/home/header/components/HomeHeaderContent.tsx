@@ -87,9 +87,16 @@ export default function HomeHeaderContent() {
             isMobileMenuOpen ? "visible pointer-events-auto" : "invisible pointer-events-none"
           }`}
         >
-          {/* Backdrop oscuro */}
-          <div 
-            className={`absolute inset-0 bg-black/60 backdrop-blur-sm transition-opacity duration-500 ${
+          {/*
+            Backdrop oscuro: tocarlo cierra el menú. Es un botón (no un div)
+            para que sea accesible; con teclado se cierra con el botón "X",
+            por eso no entra en el orden de tabulación.
+          */}
+          <button
+            type="button"
+            tabIndex={-1}
+            aria-label="Cerrar menú"
+            className={`absolute inset-0 cursor-default bg-black/60 backdrop-blur-sm transition-opacity duration-500 ${
               isMobileMenuOpen ? "opacity-100" : "opacity-0"
             }`}
             onClick={() => setIsMobileMenuOpen(false)}
