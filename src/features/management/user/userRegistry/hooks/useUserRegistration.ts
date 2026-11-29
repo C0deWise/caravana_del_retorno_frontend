@@ -1,12 +1,12 @@
 "use client";
 
 import { useState } from "react";
-import { useRouter } from "next/navigation";
-import { registrationService } from "../services/userRegistry.service";
 import { ApiError } from "@/services/api.services";
-import type { RegistrationRequest } from "../types/registro.types";
+import { authApi } from "@/services/auth.api";
 import { useAuth } from "@/auth/context/AuthContext";
-import { CODE_TO_ROLE, UserApi } from "@/types/user.types";
+import { useDev } from "@/features/dev/context/DevContext";
+import { registrationService } from "../services/userRegistry.service";
+import type { RegistrationRequest } from "../types/registro.types";
 
 interface UseRegisterUserReturn {
   registerUser: (data: RegistrationRequest) => Promise<void>;
@@ -19,8 +19,8 @@ export const useRegisterUser = (): UseRegisterUserReturn => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [success, setSuccess] = useState(false);
-  const router = useRouter();
   const { login } = useAuth();
+  const { apiMode } = useDev();
 
   const registerUser = async (data: RegistrationRequest): Promise<void> => {
     setLoading(true);
@@ -28,31 +28,22 @@ export const useRegisterUser = (): UseRegisterUserReturn => {
     setSuccess(false);
 
     try {
-      await registrationService.userRegistration(data);
+      if (apiMode) {
+        const timeoutPromise = new Promise<never>((_, reject) =>
+          setTimeout(
+            () => reject(new Error("No se pudo conectar con el servidor. Intenta de nuevo más tarde.")),
+            10000
+          )
+        );
 
-      const baseURL = process.env.NEXT_PUBLIC_API_URL ?? "";
-      const res = await fetch(`${baseURL}/api/v1/usuario/todos`);
-
-      if (!res.ok) {
-        throw new Error("No se pudo consultar la sesión");
+        await Promise.race([registrationService.userRegistration(data), timeoutPromise]);
+        const userData = await Promise.race([authApi.login(data.correo, data.contrasenia), timeoutPromise]);
+        login(userData);
+      } else {
+        await new Promise((resolve) => setTimeout(resolve, 1500));
       }
-
-      const usuarios: UserApi[] = await res.json();
-      const found = usuarios.find((u) => u.documento === data.documento);
-
-      if (!found) {
-        throw new Error("Usuario no encontrado");
-      }
-
-      const { codigo_rol, ...rest } = found;
-
-      login({
-        ...rest,
-        role: CODE_TO_ROLE[codigo_rol],
-      });
 
       setSuccess(true);
-      setTimeout(() => router.push("/gestion"), 1500);
     } catch (err) {
       if (err instanceof ApiError) {
         if (err.status === 422) {

@@ -1,75 +1,116 @@
-import FooterCurve from "@/ui/general/FooterCurve";
-import FlorenciaMap from "@/ui/social/FlorenciaMap";
-import VerticalSeparator from "@/ui/decorators/VerticalSeparator";
-import MainText from "@/ui/general/MainText";
-import SocialIcon from "@/ui/social/SocialIcon";
-import { PhotoIcon } from "@heroicons/react/24/outline";
+import Image from "next/image";
+import FlorenciaMap from "@/components/common/FlorenciaMap";
+import CroppedLogo, { LOGO_CROQUIS_FLORENCIA } from "@/components/common/CroppedLogo";
+import SocialIcon from "@/components/common/SocialIcon";
+import CopyrightText from "@/components/common/CopyrightText";
+
+/** Entidades que apoyan el proyecto ("Con el apoyo de"). Logos en `public/apoyo`. */
+const SUPPORTERS = [
+  { name: "CodeWise", logo: "/apoyo/logo-apoyo-codewise.svg" },
+  { name: "Universidad del Cauca", logo: "/apoyo/logo-apoyo-unicauca.svg" },
+];
 
 export default function HomeFooterContent() {
   return (
-    <div className="bg-primary md:h-90 relative">
-      <FooterCurve />
-      <div className="w-full h-11/12 flex">
-        <div className="flex-none md:w-auto aspect-square md:pl-10 md:py-5">
-          <FlorenciaMap />
+    <div 
+      className="bg-primary relative z-20 flex flex-col -mt-9 overflow-hidden"
+      style={{
+        WebkitMaskImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 699 35' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg transform='rotate(180 349.5 17.5)'%3E%3Cpath d='M121.358 25.939C69.823 24.413 24.105 20.344 0 0H699C403.142 0 172.894 27.465 121.358 25.939' fill='black'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(black, black)`,
+        WebkitMaskSize: '100% clamp(15px, 2.5vw, 35px), 100% calc(100% - clamp(15px, 2.5vw, 35px) + 1px)',
+        WebkitMaskPosition: 'top, bottom',
+        WebkitMaskRepeat: 'no-repeat',
+        maskImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 699 35' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg transform='rotate(180 349.5 17.5)'%3E%3Cpath d='M121.358 25.939C69.823 24.413 24.105 20.344 0 0H699C403.142 0 172.894 27.465 121.358 25.939' fill='black'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(black, black)`,
+        maskSize: '100% clamp(15px, 2.5vw, 35px), 100% calc(100% - clamp(15px, 2.5vw, 35px) + 1px)',
+        maskPosition: 'top, bottom',
+        maskRepeat: 'no-repeat',
+      }}
+    >
+      {/* Wrapper para el patrón para no recortar la curva */}
+      <div className="absolute inset-0 pointer-events-none">
+        <Image
+          src="/backgrounds/topography.svg"
+          alt="Topography Pattern"
+          fill
+          className="object-cover opacity-[0.07] mix-blend-overlay"
+          priority
+        />
+      </div>
+
+      {/*
+        Cuatro columnas en escritorio: marca | mapa | apoyo | redes (en
+        vertical, a la derecha). En celular se apilan.
+      */}
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-6 pt-8 pb-5 md:grid-cols-[1.2fr_1fr_1fr_auto] lg:px-12">
+
+        {/* Marca */}
+        <div className="flex w-full flex-col items-center gap-3">
+          <div className="drop-shadow-lg">
+            <CroppedLogo logo={LOGO_CROQUIS_FLORENCIA} className="w-[150px] md:w-[170px]" />
+          </div>
+          <p className="max-w-xs text-center text-sm leading-relaxed text-white/80">
+            Uniendo caminos y construyendo puentes hacia tus raíces.
+          </p>
         </div>
-        <div className="md:w-fit md:h-full justify-center">
-          <div className="flex flex-col md:pl-10 md:pr-10 md:h-full md:py-5 md:w-300">
-            <div className="flex w-fit items-center">
-              <span className="text-text-inverse font-semibold text-3xl md:text-2xl text-shadow-lg">
-                ¡Encuentranos en el mapa!
-              </span>
-            </div>
-            <span className="self-stretch h-1 rounded-full bg-bg flex-none mt-4"></span>
-            <div className="flex flex-col flex-1 min-h-0 mt-2 overflow-hidden">
-              <span className="text-text-inverse font-semibold text-xl text-shadow-lg md:pb-4 flex-none">
-                Con el apoyo de:
-              </span>
-              <div className="flex md:w-full flex-1 min-h-0 gap-4 md:gap-6 relative justify-between items-center">
-                <div className="flex-1 flex justify-center items-center min-w-0 h-full">
-                  <div className="bg-bg/15 rounded-xl aspect-square w-full max-h-full flex items-center justify-center">
-                    <PhotoIcon className="w-1/2 h-1/2 text-text-inverse" />
-                  </div>
-                </div>
-                <div className="flex-1 flex justify-center items-center min-w-0 h-full">
-                  <div className="bg-bg/15 rounded-xl aspect-square w-full max-h-full flex items-center justify-center">
-                    <PhotoIcon className="w-1/2 h-1/2 text-text-inverse" />
-                  </div>
-                </div>
-                <div className="flex-1 flex justify-center items-center min-w-0 h-full">
-                  <div className="bg-bg/15 rounded-xl aspect-square w-full max-h-full flex items-center justify-center">
-                    <PhotoIcon className="w-1/2 h-1/2 text-text-inverse" />
-                  </div>
-                </div>
-                <div className="flex-1 flex justify-center items-center min-w-0 h-full">
-                  <div className="bg-bg/15 rounded-xl aspect-square w-full max-h-full flex items-center justify-center">
-                    <PhotoIcon className="w-1/2 h-1/2 text-text-inverse" />
-                  </div>
-                </div>
-              </div>
+
+        {/* Mapa (un poco más grande) */}
+        <div className="flex w-full flex-col items-center gap-3">
+          <h3 className="text-white font-semibold text-sm tracking-wide drop-shadow-md text-center">
+            ¡Encuéntranos en el mapa!
+          </h3>
+          <div className="relative aspect-square w-full max-w-[200px] rounded-2xl border border-white/20 bg-white/5 shadow-2xl backdrop-blur-sm transition-transform duration-500 hover:scale-105 md:max-w-[180px] lg:max-w-[200px]">
+            <div className="absolute inset-2 rounded-2xl overflow-hidden">
+              <FlorenciaMap />
+              <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-2xl pointer-events-none" />
             </div>
           </div>
         </div>
-        <span className="self-stretch w-7 rounded-full overflow-clip md:mr-6 md:mb-5 md:mt-2">
-          <VerticalSeparator />
-        </span>
-        <div className="flex flex-1 flex-col md:mr-7 md:pb-4 justify-between items-center">
-          <MainText size={220} />
+
+        {/* Apoyo */}
+        <div className="flex w-full flex-col items-center gap-3">
+          <h3 className="text-white font-semibold text-sm tracking-wide drop-shadow-md text-center">
+            Con el apoyo de:
+          </h3>
+          <div className="grid w-full max-w-[180px] grid-cols-2 gap-2 md:max-w-[150px] lg:max-w-[160px]">
+            {/* Aliados: logos sobre fondo blanco para que se lean sobre el azul. */}
+            {SUPPORTERS.map((supporter) => (
+              <div
+                key={supporter.name}
+                className="aspect-square rounded-xl bg-white p-2 flex items-center justify-center transition-transform hover:-translate-y-0.5 shadow-xl"
+              >
+                <Image
+                  src={supporter.logo}
+                  alt={supporter.name}
+                  width={240}
+                  height={240}
+                  unoptimized
+                  className="size-full object-contain"
+                />
+              </div>
+            ))}
+          </div>
+        </div>
+
+        {/* Redes, en vertical a la derecha (en fila en celular) */}
+        <div className="flex flex-row justify-center gap-3 md:flex-col">
           <SocialIcon
+            size={40}
             href="https://facebook.com"
             src="/social/facebook.svg"
             label="Facebook"
           />
           <SocialIcon
+            size={40}
             href="https://instagram.com"
             src="/social/instagram.svg"
             label="Instagram"
           />
         </div>
+
       </div>
-      <div className="absolute bottom-2 left-0 right-0 text-center text-text-inverse text-sm font-light">
-        © {new Date().getFullYear()} All rights reserved | Caravana del retorno,
-        Florencia, Cauca
+
+      {/* Barra Inferior: Derechos de Autor */}
+      <div className="relative z-10 w-full border-t border-white/10 bg-black/10 backdrop-blur-sm py-2">
+        <CopyrightText className="text-center text-white/60 text-xs font-light tracking-wide" />
       </div>
     </div>
   );
