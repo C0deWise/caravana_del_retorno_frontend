@@ -1,7 +1,8 @@
 import type { NextConfig } from "next";
+import { getLocalDevOrigins } from "./config/dev-network";
 
 const nextConfig: NextConfig = {
-  /* config options here */
+  allowedDevOrigins: getLocalDevOrigins(),
 };
 
 export default nextConfig;
