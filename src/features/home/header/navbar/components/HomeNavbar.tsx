@@ -39,7 +39,7 @@ export default function HomeNavbar({ isMobile = false, onClose }: HomeNavbarProp
 
   return (
     <nav
-      className={`flex w-full ${isMobile ? 'flex-col items-center gap-6 text-xl' : 'h-full justify-evenly items-center text-xl px-5 gap-4 flex-nowrap min-w-0'} font-semibold text-text-inverse`}
+      className={`flex w-full ${isMobile ? 'flex-col items-center gap-5 text-lg' : 'h-full justify-evenly items-center text-base px-4 gap-3 flex-nowrap min-w-0'} font-semibold text-text-inverse`}
       aria-label="Navegación principal"
     >
       {homeNavItems.map((item) => {
@@ -62,11 +62,11 @@ export default function HomeNavbar({ isMobile = false, onClose }: HomeNavbarProp
         if (item.type === NavItemType.LOGIN) {
           if (isAuthenticated) {
             return (
-              <div key={item.label} className={`flex items-center gap-4 ${isMobile ? 'flex-col mt-4 w-full' : 'text-lg md:text-base'}`}>
+              <div key={item.label} className={`flex items-center gap-3 ${isMobile ? 'flex-col mt-3 w-full' : 'text-base'}`}>
                 <Link
                   href="/gestion"
                   onClick={onClose}
-                  className={`px-5 py-2.5 rounded-xl bg-white text-primary font-black hover:bg-gray-100 transition-all shadow-sm active:scale-95 ${isMobile ? 'w-full text-center' : ''}`}
+                  className={`px-4 py-2 rounded-xl bg-white text-primary font-black hover:bg-gray-100 transition-all shadow-sm active:scale-95 ${isMobile ? 'w-full text-center' : ''}`}
                 >
                   Ir a gestión
                 </Link>
@@ -75,9 +75,9 @@ export default function HomeNavbar({ isMobile = false, onClose }: HomeNavbarProp
                     logout();
                     onClose?.();
                   }}
-                  className={`flex items-center justify-center gap-2 px-5 py-2.5 rounded-xl bg-accent-red text-white font-black hover:brightness-110 transition-all shadow-sm active:scale-95 border-none ${isMobile ? 'w-full text-center' : ''}`}
+                  className={`flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-accent-red text-white font-black hover:brightness-110 transition-all shadow-sm active:scale-95 border-none ${isMobile ? 'w-full text-center' : ''}`}
                 >
-                  <ArrowLeftEndOnRectangleIcon className="w-6 h-6 stroke-[2.5]" />
+                  <ArrowLeftEndOnRectangleIcon className="w-5 h-5 stroke-[2.5]" />
                   Cerrar sesión
                 </button>
               </div>

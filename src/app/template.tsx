@@ -4,7 +4,10 @@ import { useEffect, useRef, useState, useCallback } from "react";
 import Spinner from "@/components/feedback/Spinner";
 import { useAuth } from "@/auth/context/AuthContext";
 
-const MIN_LOAD_TIME = 1000;
+// Sin tiempo mínimo: la página aparece en cuanto está lista.
+const MIN_LOAD_TIME = 0;
+// La pantalla de carga solo aparece si la carga tarda más que esto.
+const OVERLAY_DELAY = 400;
 
 function waitForImage(img: HTMLImageElement): Promise<void> {
   return new Promise<void>((resolve) => {
@@ -66,6 +69,14 @@ function handleResourcesLoaded(
 export default function Template({ children }: { readonly children: React.ReactNode }) {
   const { isHydrating } = useAuth();
   const [loading, setLoading] = useState(true);
+  // true cuando la carga ya tardó más de OVERLAY_DELAY: recién ahí se muestra la pantalla de carga.
+  const [slow, setSlow] = useState(false);
+
+  useEffect(() => {
+    const timer = setTimeout(() => setSlow(true), OVERLAY_DELAY);
+    return () => clearTimeout(timer);
+  }, []);
+  const showOverlay = (loading || isHydrating) && slow;
   const containerRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const abortControllerRef = useRef<AbortController | null>(null);
@@ -74,7 +85,11 @@ export default function Template({ children }: { readonly children: React.ReactN
   const checkResourcesLoaded = useCallback(() => {
     if (!containerRef.current) return;
 
-    const images = Array.from(containerRef.current.querySelectorAll("img"));
+    // Solo las imágenes de carga inmediata: las "lazy" no cargan hasta hacer
+    // scroll, y esperarlas hacía que siempre se agotara el tiempo máximo.
+    const images = Array.from(containerRef.current.querySelectorAll("img")).filter(
+      (img) => img.loading !== "lazy",
+    );
     const imagePromise =
       images.length === 0
         ? Promise.resolve()
@@ -131,10 +146,10 @@ export default function Template({ children }: { readonly children: React.ReactN
         className="fixed inset-0 z-50 flex flex-col items-center justify-center gap-6 px-6"
         style={{
           background: "linear-gradient(135deg, #024059 0%, #013548 50%, #02314d 100%)",
-          opacity: loading || isHydrating ? 1 : 0,
-          filter: loading || isHydrating ? "blur(0px)" : "blur(8px)",
+          opacity: showOverlay ? 1 : 0,
+          filter: showOverlay ? "blur(0px)" : "blur(8px)",
           transition: "opacity 0.8s ease-out, filter 0.8s ease-out",
-          pointerEvents: loading || isHydrating ? "auto" : "none",
+          pointerEvents: showOverlay ? "auto" : "none",
         }}
       >
         <Spinner size="xl" />
@@ -142,8 +157,8 @@ export default function Template({ children }: { readonly children: React.ReactN
           className="text-white text-base md:text-lg font-semibold tracking-wide text-center max-w-sm md:max-w-md animate-pulse"
           style={{
             fontFamily: "var(--font-inter), sans-serif",
-            opacity: loading || isHydrating ? 1 : 0,
-            transition: loading || isHydrating ? "opacity 0.6s ease-out 0.3s" : "none",
+            opacity: showOverlay ? 1 : 0,
+            transition: showOverlay ? "opacity 0.6s ease-out 0.3s" : "none",
           }}
         >
           Conectando con la Caravana del Retorno, Florencia, Cauca...

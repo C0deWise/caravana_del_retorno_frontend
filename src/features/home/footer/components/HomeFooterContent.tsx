@@ -1,9 +1,14 @@
 import Image from "next/image";
 import FlorenciaMap from "@/components/common/FlorenciaMap";
-import MainText from "@/components/common/MainText";
+import CroppedLogo, { LOGO_CROQUIS_FLORENCIA } from "@/components/common/CroppedLogo";
 import SocialIcon from "@/components/common/SocialIcon";
-import { PhotoIcon } from "@heroicons/react/24/outline";
 import CopyrightText from "@/components/common/CopyrightText";
+
+/** Entidades que apoyan el proyecto ("Con el apoyo de"). Logos en `public/apoyo`. */
+const SUPPORTERS = [
+  { name: "CodeWise", logo: "/apoyo/logo-apoyo-codewise.svg" },
+  { name: "Universidad del Cauca", logo: "/apoyo/logo-apoyo-unicauca.svg" },
+];
 
 export default function HomeFooterContent() {
   return (
@@ -31,36 +36,28 @@ export default function HomeFooterContent() {
         />
       </div>
 
-      <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-12 pt-12 md:pt-16 lg:pt-20 pb-8 md:pb-10 flex flex-col md:flex-row justify-between items-center md:items-stretch gap-12">
-        
-        {/* Columna Izquierda: Marca y Redes */}
-        <div className="flex flex-col items-center md:items-start gap-6 w-full md:w-1/3">
+      {/*
+        Cuatro columnas en escritorio: marca | mapa | apoyo | redes (en
+        vertical, a la derecha). En celular se apilan.
+      */}
+      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-6 pt-8 pb-5 md:grid-cols-[1.2fr_1fr_1fr_auto] lg:px-12">
+
+        {/* Marca */}
+        <div className="flex w-full flex-col items-center gap-3">
           <div className="drop-shadow-lg">
-            <MainText size={220} />
+            <CroppedLogo logo={LOGO_CROQUIS_FLORENCIA} className="w-[150px] md:w-[170px]" />
           </div>
-          <p className="text-white/80 text-center md:text-left text-sm max-w-sm leading-relaxed">
+          <p className="max-w-xs text-center text-sm leading-relaxed text-white/80">
             Uniendo caminos y construyendo puentes hacia tus raíces.
           </p>
-          <div className="mt-auto flex flex-row gap-4">
-            <SocialIcon
-              href="https://facebook.com"
-              src="/social/facebook.svg"
-              label="Facebook"
-            />
-            <SocialIcon
-              href="https://instagram.com"
-              src="/social/instagram.svg"
-              label="Instagram"
-            />
-          </div>
         </div>
 
-        {/* Columna Central: Mapa */}
-        <div className="flex flex-col items-center gap-4 w-full md:w-1/3">
-          <h3 className="text-white font-semibold text-xl tracking-wide drop-shadow-md text-center">
+        {/* Mapa (un poco más grande) */}
+        <div className="flex w-full flex-col items-center gap-3">
+          <h3 className="text-white font-semibold text-sm tracking-wide drop-shadow-md text-center">
             ¡Encuéntranos en el mapa!
           </h3>
-          <div className="mt-auto w-full max-w-[300px] md:max-w-[200px] lg:max-w-[240px] aspect-square rounded-3xl border border-white/20 shadow-2xl bg-white/5 backdrop-blur-sm transition-transform hover:scale-105 duration-500 relative">
+          <div className="relative aspect-square w-full max-w-[200px] rounded-2xl border border-white/20 bg-white/5 shadow-2xl backdrop-blur-sm transition-transform duration-500 hover:scale-105 md:max-w-[180px] lg:max-w-[200px]">
             <div className="absolute inset-2 rounded-2xl overflow-hidden">
               <FlorenciaMap />
               <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-2xl pointer-events-none" />
@@ -68,28 +65,52 @@ export default function HomeFooterContent() {
           </div>
         </div>
 
-        {/* Columna Derecha: Apoyo */}
-        <div className="flex flex-col items-center gap-4 w-full md:w-1/3">
-          <h3 className="text-white font-semibold text-xl tracking-wide drop-shadow-md text-center">
+        {/* Apoyo */}
+        <div className="flex w-full flex-col items-center gap-3">
+          <h3 className="text-white font-semibold text-sm tracking-wide drop-shadow-md text-center">
             Con el apoyo de:
           </h3>
-          <div className="mt-auto grid grid-cols-2 gap-4 w-full max-w-[300px] md:max-w-[200px] lg:max-w-[240px]">
-            {[1, 2, 3, 4].map((item) => (
-              <div 
-                key={item}
-                className="aspect-square rounded-2xl bg-white/10 border border-white/20 backdrop-blur-md flex items-center justify-center transition-all hover:bg-white/20 hover:border-white/40 shadow-xl"
+          <div className="grid w-full max-w-[180px] grid-cols-2 gap-2 md:max-w-[150px] lg:max-w-[160px]">
+            {/* Aliados: logos sobre fondo blanco para que se lean sobre el azul. */}
+            {SUPPORTERS.map((supporter) => (
+              <div
+                key={supporter.name}
+                className="aspect-square rounded-xl bg-white p-2 flex items-center justify-center transition-transform hover:-translate-y-0.5 shadow-xl"
               >
-                <PhotoIcon className="w-10 h-10 text-white/50" />
+                <Image
+                  src={supporter.logo}
+                  alt={supporter.name}
+                  width={240}
+                  height={240}
+                  unoptimized
+                  className="size-full object-contain"
+                />
               </div>
             ))}
           </div>
         </div>
 
+        {/* Redes, en vertical a la derecha (en fila en celular) */}
+        <div className="flex flex-row justify-center gap-3 md:flex-col">
+          <SocialIcon
+            size={40}
+            href="https://facebook.com"
+            src="/social/facebook.svg"
+            label="Facebook"
+          />
+          <SocialIcon
+            size={40}
+            href="https://instagram.com"
+            src="/social/instagram.svg"
+            label="Instagram"
+          />
+        </div>
+
       </div>
 
       {/* Barra Inferior: Derechos de Autor */}
-      <div className="relative z-10 w-full border-t border-white/10 bg-black/10 backdrop-blur-sm py-4">
-        <CopyrightText className="text-center text-white/60 text-xs md:text-sm font-light tracking-wide" />
+      <div className="relative z-10 w-full border-t border-white/10 bg-black/10 backdrop-blur-sm py-2">
+        <CopyrightText className="text-center text-white/60 text-xs font-light tracking-wide" />
       </div>
     </div>
   );
