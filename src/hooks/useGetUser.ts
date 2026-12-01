@@ -1,5 +1,7 @@
 import { useState, useCallback } from "react";
 import { ApiError } from "@/services/api.services";
+import { useDev } from "@/features/dev/context/DevContext";
+import { MOCK_SEARCH_USERS } from "@/hooks/useUserSearch";
 import type { UserSearchResult } from "@/types/user.types";
 
 interface UseGetUserReturn {
@@ -10,6 +12,7 @@ interface UseGetUserReturn {
 }
 
 export const useGetUser = (): UseGetUserReturn => {
+  const { isDev, apiMode } = useDev();
   const [user, setUser] = useState<UserSearchResult | null>(null);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -18,6 +21,12 @@ export const useGetUser = (): UseGetUserReturn => {
     setLoading(true);
     setError(null);
     try {
+      if (isDev && !apiMode) {
+        const mockFound = MOCK_SEARCH_USERS.find((u) => u.id === id) ?? null;
+        setUser(mockFound);
+        return mockFound;
+      }
+
       const { userService } = await import("@/services/user.service");
       const data = await userService.getUserById(id);
       setUser(data);
@@ -32,7 +41,7 @@ export const useGetUser = (): UseGetUserReturn => {
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [isDev, apiMode]);
 
   return { getUser, user, loading, error };
 };

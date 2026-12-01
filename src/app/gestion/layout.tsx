@@ -65,18 +65,21 @@ export default function GestionLayout({
 
             <div className="flex flex-col flex-1 min-w-0 gap-3 md:gap-4">
               <Breadcrumb />
-              <div className="flex-1 overflow-y-auto overscroll-none rounded-2xl bg-white/65 backdrop-blur-xl border border-white/50 shadow-md">
-                <PageTransition key={pathname}>
-                  <ErrorBoundary
-                    fallback={
-                      <div className="flex items-center justify-center p-4 my-10 mx-auto max-w-xl rounded-xl bg-red-100 text-red-800">
-                        Error en contenido
-                      </div>
-                    }
-                  >
-                    {children}
-                  </ErrorBoundary>
-                </PageTransition>
+              <div className="relative flex-1 min-h-0 rounded-2xl shadow-md">
+                <div className="absolute inset-0 rounded-2xl bg-white/65 backdrop-blur-xl border border-white/50 pointer-events-none" />
+                <div className="relative z-10 h-full flex flex-col overflow-hidden overscroll-none rounded-2xl">
+                  <PageTransition key={pathname}>
+                    <ErrorBoundary
+                      fallback={
+                        <div className="flex items-center justify-center p-4 my-10 mx-auto max-w-xl rounded-xl bg-red-100 text-red-800">
+                          Error en contenido
+                        </div>
+                      }
+                    >
+                      {children}
+                    </ErrorBoundary>
+                  </PageTransition>
+                </div>
               </div>
             </div>
           </div>

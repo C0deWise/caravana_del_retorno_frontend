@@ -405,7 +405,7 @@ export default function AuthUserRegistration() {
                       <div className="relative">
                         <label className={labelClass}>Identificación</label>
                         <div className="flex gap-2">
-                          <div className="w-26 flex-none">
+                          <div className="w-28 flex-none">
                             <SelectField
                               name="tipo_doc"
                               isSearchable={false}
@@ -518,22 +518,27 @@ export default function AuthUserRegistration() {
                       <div className="relative">
                         <label className={labelClass}>Teléfono celular</label>
                         <div className="flex gap-2">
-                          <div
-                            className="w-26 flex-none cursor-pointer"
-                            onClick={() => setIsPhoneCodeModalOpen(true)}
-                          >
-                            <SelectField
-                              name="phoneCode"
-                              isSearchable={false}
-                              menuIsOpen={false}
-                              value={
-                                phoneCode
-                                  ? { value: phoneCode, label: phoneCode }
-                                  : null
-                              }
-                              onChange={() => {}}
-                              options={[]}
-                              placeholder="+..."
+                          <div className="relative w-28 flex-none">
+                            <div className="pointer-events-none">
+                              <SelectField
+                                name="phoneCode"
+                                isSearchable={false}
+                                menuIsOpen={false}
+                                value={
+                                  phoneCode
+                                    ? { value: phoneCode, label: phoneCode }
+                                    : null
+                                }
+                                onChange={() => {}}
+                                options={[]}
+                                placeholder="+..."
+                              />
+                            </div>
+                            <button
+                              type="button"
+                              onClick={() => setIsPhoneCodeModalOpen(true)}
+                              aria-label="Seleccionar indicativo del país"
+                              className="absolute inset-0 z-10 w-full h-full cursor-pointer bg-transparent rounded-xl focus:outline-none focus:ring-2 focus:ring-primary/50"
                             />
                           </div>
                           <div className="flex-1">

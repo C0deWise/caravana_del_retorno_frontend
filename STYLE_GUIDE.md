@@ -68,13 +68,15 @@ El estilo glassmorphism depende de un fondo con color suave detrás para tener p
   bg-white/65 backdrop-blur-xl border border-white/50 shadow-xl rounded-2xl
   ```
 
-### Modales (`FrostedModal` + `AnimatedModal`)
-- **Backdrop** (`src/components/feedback/AnimatedModal.tsx`): `bg-black/15 backdrop-blur-sm`
+### Modales (`FrostedModal`, `AnimatedModal` y `ConfirmModal`)
+- **Backdrop** (`src/components/feedback/AnimatedModal.tsx`): `bg-black/15 backdrop-blur-sm` con bloqueo de scroll en `body` y `documentElement` mientras está abierto.
 - **Cuerpo del modal** (`src/components/feedback/FrostedModal.tsx`):
   ```text
-  bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/40
+  bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/40 p-5 sm:p-6
   ```
-- **Botón de cierre:** Circular flotante en la esquina superior derecha (`rounded-full bg-red-500 text-white hover:bg-red-600 shadow-md`).
+- **Encabezado del modal:** Fila flex con título (`text-xl sm:text-2xl font-bold text-primary`) + subtítulo (`text-sm sm:text-base text-text-muted mt-0.5`) a la izquierda (`flex-1 min-w-0 text-left`) y botón cerrar circular rojo (`shrink-0 rounded-full bg-red-500 text-white`) a la derecha. En formularios, colocar `HorizontalSeparator` debajo.
+- **Modales de confirmación (`ConfirmModal`):** Deben heredar la misma estética frosted (`FrostedModal`), con detalles claros y botones responsivos (`flex-col-reverse sm:flex-row`).
+- **Modales apilados:** Todo modal debe renderizarse vía `AnimatedModal` (con `createPortal` en `document.body`), `e.stopPropagation()` para no cerrar modales inferiores al tocar por fuera, y `modalStack` para que `Escape` solo cierre el modal superior y el bloqueo de scroll se mantenga hasta cerrar el último.
 
 ---
 
@@ -93,6 +95,7 @@ El estilo glassmorphism depende de un fondo con color suave detrás para tener p
   - Estado deshabilitado: `disabled:opacity-60 disabled:bg-gray-50 disabled:cursor-not-allowed`.
   - Placeholders: `text-gray-400/60`.
   - En móvil, evitar teclado en campos de selección (`readOnly` + `inputMode="none"` en DatePicker, `isSearchable={false}` en selects cortos).
+  - En selects largos con búsqueda (`isSearchable`), en móvil (`< 768px`) `SelectField` abre automáticamente `SelectSearchModal` (buscador arriba + lista scrolleable); en `md+` usa `react-select` con `closeMenuOnScroll`.
 
 ### Botones
 - **CTA Primario:**
@@ -121,6 +124,7 @@ El estilo glassmorphism depende de un fondo con color suave detrás para tener p
 - **Entrada de modales:** `initial={{ opacity: 0, scale: 0.95, y: 20 }}` → `animate={{ opacity: 1, scale: 1, y: 0 }}`.
 - **Feedback visual:** `animate-ping` sutil para el paso/estado activo, spinner `animate-spin` en botones durante peticiones, barras de progreso `rounded-full` con `bg-accent-green`, y microinteracciones `active:scale-[0.98]` + `group-hover:translate-x-1` en tarjetas clicables.
 - **Textos largos en espacios reducidos:** Usar `MarqueeText` (`src/components/common/MarqueeText.tsx`) en ítems de menú lateral o etiquetas estrechas donde `truncate` ocultaría información importante.
+- **Scrollbars globales:** Definidas en `src/app/globals.css` con `scrollbar-width: thin` / `scrollbar-color` (Firefox) y `::-webkit-scrollbar` (Chromium/Safari) usando los tokens `--color-bg-border` y `--color-primary` en hover.
 
 ---
 

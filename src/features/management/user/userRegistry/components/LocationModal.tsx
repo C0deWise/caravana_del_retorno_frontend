@@ -31,11 +31,17 @@ type SelectOption = {
   label: string;
 };
 
-const EMPTY_LOCATION_DATA: LocationData = {
-  pais: "",
+const DEFAULT_LOCATION_DATA: LocationData = {
+  pais: "Colombia",
   departamento: "",
   municipio: "",
 };
+
+const resolveInitialLocation = (initialData?: LocationData): LocationData => ({
+  pais: initialData?.pais || "Colombia",
+  departamento: initialData?.departamento || "",
+  municipio: initialData?.municipio || "",
+});
 
 export default function LocationModal({
   isOpen,
@@ -44,7 +50,7 @@ export default function LocationModal({
   initialData,
 }: LocationModalProps) {
   const [locationData, setLocationData] = useState<LocationData>(
-    () => initialData ?? EMPTY_LOCATION_DATA,
+    () => resolveInitialLocation(initialData),
   );
   const [cities, setCities] = useState<City[]>(() => {
     if (initialData?.departamento) {
@@ -56,9 +62,10 @@ export default function LocationModal({
   useEffect(() => {
     if (isOpen) {
       const timer = setTimeout(() => {
-        setLocationData(initialData ?? EMPTY_LOCATION_DATA);
-        if (initialData?.departamento) {
-          setCities(getCitiesByDepartmentName(initialData.departamento));
+        const next = resolveInitialLocation(initialData);
+        setLocationData(next);
+        if (next.departamento) {
+          setCities(getCitiesByDepartmentName(next.departamento));
         } else {
           setCities([]);
         }

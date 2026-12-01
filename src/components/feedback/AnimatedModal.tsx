@@ -2,7 +2,22 @@
 
 import { motion, AnimatePresence } from "framer-motion";
 import { createPortal } from "react-dom";
-import { useEffect } from "react";
+import { useEffect, useId } from "react";
+
+const modalStack: string[] = [];
+
+function syncBodyScrollLock() {
+  if (typeof document === "undefined") return;
+  if (modalStack.length > 0) {
+    document.body.style.overflow = "hidden";
+    document.documentElement.style.overflow = "hidden";
+    document.body.style.overscrollBehavior = "none";
+  } else {
+    document.body.style.overflow = "";
+    document.documentElement.style.overflow = "";
+    document.body.style.overscrollBehavior = "";
+  }
+}
 
 interface AnimatedModalProps {
   readonly isOpen: boolean;
@@ -17,25 +32,36 @@ export function AnimatedModal({
   onBackdropClick,
   maxWidth = "max-w-lg",
 }: AnimatedModalProps) {
+  const modalId = useId();
+
   useEffect(() => {
+    if (!isOpen) return;
+
+    modalStack.push(modalId);
+    syncBodyScrollLock();
+
+    return () => {
+      const idx = modalStack.lastIndexOf(modalId);
+      if (idx !== -1) modalStack.splice(idx, 1);
+      syncBodyScrollLock();
+    };
+  }, [isOpen, modalId]);
+
+  useEffect(() => {
+    if (!isOpen) return;
+
     const handleKeyDown = (e: KeyboardEvent) => {
-      if (e.key === "Escape" && isOpen) {
+      const isTopModal = modalStack[modalStack.length - 1] === modalId;
+      if (e.key === "Escape" && isTopModal) {
         onBackdropClick?.();
       }
     };
 
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-      globalThis.addEventListener("keydown", handleKeyDown);
-    } else {
-      document.body.style.overflow = "unset";
-    }
-
+    globalThis.addEventListener("keydown", handleKeyDown);
     return () => {
-      document.body.style.overflow = "unset";
       globalThis.removeEventListener("keydown", handleKeyDown);
     };
-  }, [isOpen, onBackdropClick]);
+  }, [isOpen, modalId, onBackdropClick]);
 
   if (typeof document === "undefined") return null;
 
@@ -47,8 +73,9 @@ export function AnimatedModal({
           animate={{ opacity: 1 }}
           exit={{ opacity: 0 }}
           transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/15 p-4 backdrop-blur-sm"
+          className="fixed inset-0 z-50 flex items-center justify-center bg-black/20 p-4 backdrop-blur-sm overscroll-contain touch-none"
           onClick={(e) => {
+            e.stopPropagation();
             if (e.target === e.currentTarget) {
               onBackdropClick?.();
             }
@@ -60,6 +87,7 @@ export function AnimatedModal({
             exit={{ opacity: 0, scale: 0.95, y: 20 }}
             transition={{ duration: 0.2, ease: "easeOut" }}
             className={`w-full ${maxWidth}`}
+            onClick={(e) => e.stopPropagation()}
           >
             {children}
           </motion.div>

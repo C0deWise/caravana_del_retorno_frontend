@@ -2,7 +2,7 @@
 
 import { useState } from "react";
 import { UserPlusIcon, ArrowPathIcon } from "@heroicons/react/24/solid";
-import { AnimatedModal } from "@/components/feedback/AnimatedModal";
+import { FrostedModal } from "@/components/feedback/FrostedModal";
 import { AssignLeaderModalForm } from "./AssignLeaderModalForm";
 import type { ColonyData } from "@/types/colony.types";
 
@@ -38,8 +38,9 @@ export function AssignLeaderButton({
       <button
         type="button"
         onClick={openModal}
-        className={`flex w-[165px] items-center justify-center gap-2 px-4 py-2 text-text-inverse hover:opacity-90 rounded-xl text-sm font-semibold transition-all shadow-md active:scale-95 cursor-pointer ${hasLeader ? "bg-secondary" : "bg-primary"
-          }`}
+        className={`flex flex-1 sm:flex-none lg:w-[155px] items-center justify-center gap-1.5 sm:gap-2 px-3 py-2 text-text-inverse hover:opacity-90 rounded-xl text-xs sm:text-sm font-semibold transition-all shadow-sm active:scale-95 cursor-pointer whitespace-nowrap ${
+          hasLeader ? "bg-secondary" : "bg-primary"
+        }`}
         title={textButton}
       >
         {hasLeader ? (
@@ -50,17 +51,19 @@ export function AssignLeaderButton({
         <span>{textButton}</span>
       </button>
 
-      <AnimatedModal isOpen={isOpen} onBackdropClick={closeModal}>
-        <div className="w-full bg-bg rounded-2xl shadow-2xl border border-bg-border">
-          <div className="p-1">
-            <AssignLeaderModalForm
-              colony={colony}
-              onSuccess={handleSuccess}
-              onCancel={closeModal}
-            />
-          </div>
-        </div>
-      </AnimatedModal>
+      <FrostedModal
+        isOpen={isOpen}
+        onClose={closeModal}
+        title={hasLeader ? "Cambiar Líder" : "Asignar Líder"}
+        subtitle={`Colonia: ${colony.departamento ? `${colony.ciudad}, ${colony.departamento}` : colony.pais}`}
+        maxWidth="max-w-md"
+      >
+        <AssignLeaderModalForm
+          colony={colony}
+          onSuccess={handleSuccess}
+          onCancel={closeModal}
+        />
+      </FrostedModal>
     </>
   );
 }

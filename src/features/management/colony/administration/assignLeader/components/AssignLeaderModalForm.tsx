@@ -9,6 +9,7 @@ import type { ColonyData } from "@/types/colony.types";
 import { ConfirmModal } from "@/components/feedback/confirmModal";
 import { UserSearchField } from "@/components/forms/UserSearchField";
 import { ExpandableContent } from "@/components/layout/ExpandableContent";
+import HorizontalSeparator from "@/components/layout/HorizontalSeparator";
 import { useToast } from "@/components/feedback/Toast";
 
 interface AssignLeaderModalFormProps {
@@ -124,17 +125,13 @@ export function AssignLeaderModalForm({
   };
 
   return (
-    <div className="p-6 bg-bg">
-      <h2 className="text-xl font-bold text-primary mb-1">
-        {hasLeader ? "Cambiar Líder de Colonia" : "Asignar Líder de Colonia"}
-      </h2>
-      <p className="text-sm text-text-muted mb-4">
-        Selecciona el usuario abajo para designar como líder de la colonia{" "}
-        <span className="font-semibold text-text">{fullLocation}</span>
-      </p>
+    <div className="space-y-4">
+      <div className="h-1 w-full rounded-full overflow-hidden">
+        <HorizontalSeparator />
+      </div>
 
       {hasLeader && (
-        <div className="mb-6 p-4 rounded-xl bg-secondary/5 border border-secondary/20 animate-in fade-in slide-in-from-top-1 duration-300">
+        <div className="p-3.5 rounded-xl bg-secondary/5 border border-secondary/20">
           <p className="text-xs font-bold uppercase tracking-widest text-secondary mb-1">
             Líder Actual
           </p>
@@ -142,9 +139,7 @@ export function AssignLeaderModalForm({
         </div>
       )}
 
-
-
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-5">
         <UserSearchField
           variant="autocomplete"
           onSelect={handleSelectUser}
@@ -176,22 +171,22 @@ export function AssignLeaderModalForm({
           </div>
         </ExpandableContent>
 
-        <div className="flex gap-3 pt-4">
+        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-1">
           <button
             type="button"
-            onClick={() => setShowConfirmModal(true)}
-            disabled={!selectedUser || assignLoading}
-            className="flex-1 py-3.5 rounded-xl font-bold bg-secondary text-text-inverse hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg"
+            onClick={onCancel}
+            className="w-full sm:flex-1 py-3 rounded-xl font-medium border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-all cursor-pointer"
           >
-            {assignLoading ? "Asignando..." : "Confirmar Líder"}
+            Cancelar
           </button>
 
           <button
             type="button"
-            onClick={onCancel}
-            className="flex-1 py-3.5 rounded-xl font-bold border border-bg-border text-text hover:bg-bg-card transition-all"
+            onClick={() => setShowConfirmModal(true)}
+            disabled={!selectedUser || assignLoading}
+            className="w-full sm:flex-1 py-3 rounded-xl font-medium bg-secondary hover:bg-secondary/90 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-secondary/20 cursor-pointer"
           >
-            Cancelar
+            {assignLoading ? "Asignando..." : "Confirmar Líder"}
           </button>
         </div>
       </div>

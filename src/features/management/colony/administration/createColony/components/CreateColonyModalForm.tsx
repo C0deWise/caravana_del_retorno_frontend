@@ -12,6 +12,7 @@ import CountrySelect from "@/components/forms/CountrySelect";
 import { ConfirmModal } from "@/components/feedback/confirmModal";
 import { SelectField } from "@/components/forms/SelectField";
 import { ExpandableContent } from "@/components/layout/ExpandableContent";
+import HorizontalSeparator from "@/components/layout/HorizontalSeparator";
 import { useToast } from "@/components/feedback/Toast";
 
 type SelectOption = {
@@ -150,19 +151,12 @@ export const CreateColonyModalForm = forwardRef<
   };
 
   return (
-    <div className="p-6 bg-bg">
-      <h2
-        className="text-xl font-bold text-primary mb-1 outline-none"
-        tabIndex={-1}
-        autoFocus
-      >
-        Crear Colonia
-      </h2>
-      <p className="text-sm text-text-muted mb-6">
-        Seleccione la ubicación de la nueva colonia.
-      </p>
+    <div className="space-y-3.5 sm:space-y-5">
+      <div className="h-1 w-full rounded-full overflow-hidden">
+        <HorizontalSeparator />
+      </div>
 
-      <div className="space-y-6">
+      <div className="space-y-4 sm:space-y-5">
         {/* País */}
         <CountrySelect
           value={coloniaData.pais}
@@ -222,7 +216,15 @@ export const CreateColonyModalForm = forwardRef<
           />
         </ExpandableContent>
 
-        <div className="flex gap-3 pt-2">
+        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-2">
+          <button
+            type="button"
+            onClick={handleCancel}
+            className="w-full sm:flex-1 py-3 rounded-xl font-medium border border-gray-300 bg-white text-gray-700 hover:bg-gray-50 transition-all cursor-pointer"
+          >
+            Cancelar
+          </button>
+
           <button
             type="button"
             onClick={handleOpenConfirm}
@@ -232,17 +234,9 @@ export const CreateColonyModalForm = forwardRef<
               (coloniaData.pais === "Colombia" &&
                 (!coloniaData.departamento || !coloniaData.ciudad))
             }
-            className="flex-1 py-3.5 rounded-xl font-bold bg-secondary text-text-inverse hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg"
+            className="w-full sm:flex-1 py-3 rounded-xl font-medium bg-secondary hover:bg-secondary/90 text-white disabled:opacity-50 disabled:cursor-not-allowed transition-all shadow-lg shadow-secondary/20 cursor-pointer"
           >
             {loading ? "Creando..." : "Crear Colonia"}
-          </button>
-
-          <button
-            type="button"
-            onClick={handleCancel}
-            className="flex-1 py-3.5 rounded-xl font-bold border border-bg-border text-text hover:bg-bg-card transition-all"
-          >
-            Cancelar
           </button>
         </div>
       </div>

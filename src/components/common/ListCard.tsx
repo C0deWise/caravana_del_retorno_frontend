@@ -38,45 +38,47 @@ export default function ListCard({
           className={`absolute inline-flex h-full w-full animate-ping rounded-full ${badgeConfig.color ?? "bg-secondary"} opacity-75`}
         />
         <span
-          className={`relative inline-flex h-4 w-4 rounded-full border-2 border-bg ${badgeConfig.color ?? "bg-secondary"}`}
+          className={`relative inline-flex h-4 w-4 rounded-full border-2 border-white ${badgeConfig.color ?? "bg-secondary"}`}
         />
       </span>
     ) : undefined);
 
   return (
-    <div className="flex items-stretch overflow-hidden rounded-2xl border border-bg-border bg-bg shadow-sm transition-shadow hover:shadow-md">
+    <div className="flex items-stretch overflow-hidden rounded-2xl border border-gray-200/70 bg-white/80 hover:bg-white shadow-sm hover:shadow-md transition-all duration-200">
       {showIndex && (
-        <div className="flex w-14 shrink-0 items-center justify-center border-r border-primary/20 bg-primary/5 md:w-16">
-          <span className="select-none text-xl font-bold text-primary/80">
+        <div className="flex w-10 sm:w-14 shrink-0 items-center justify-center border-r border-primary/15 bg-primary/5">
+          <span className="select-none text-base sm:text-xl font-bold text-primary/80">
             {index + 1}
           </span>
         </div>
       )}
 
-      <div className="flex min-w-0 flex-1 items-center gap-4 py-3 px-4">
-        <div className="relative flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-linear-to-tl from-primary/90 to-secondary/90 shadow-md">
-          {icon}
-          {finalBadge}
-        </div>
-
-        <div className="flex min-w-0 flex-1 flex-col justify-center">
-          <div className="min-w-0">
-            <h3 className="text-xl font-bold text-text">{title}</h3>
+      <div className="flex min-w-0 flex-1 flex-col lg:flex-row lg:items-center gap-3 lg:gap-4 p-3.5 sm:p-4">
+        <div className="flex min-w-0 flex-1 items-center gap-3 sm:gap-4">
+          <div className="relative flex h-11 w-11 sm:h-13 sm:w-13 shrink-0 items-center justify-center rounded-xl bg-linear-to-tl from-primary/90 to-secondary/90 shadow-sm">
+            {icon}
+            {finalBadge}
           </div>
 
-          {subtitle && (
-            <div className="mt-1 shrink-0 text-sm text-text-muted">
-              {typeof subtitle === "string" ? (
-                <span className="font-medium text-secondary">{subtitle}</span>
-              ) : (
-                subtitle
-              )}
-            </div>
-          )}
+          <div className="flex min-w-0 flex-1 flex-col justify-center">
+            <h3 className="text-base sm:text-lg lg:text-xl font-bold text-primary truncate">
+              {title}
+            </h3>
+
+            {subtitle && (
+              <div className="mt-0.5 text-xs sm:text-sm text-text-muted truncate">
+                {typeof subtitle === "string" ? (
+                  <span className="font-medium text-secondary">{subtitle}</span>
+                ) : (
+                  subtitle
+                )}
+              </div>
+            )}
+          </div>
         </div>
 
         {actions && (
-          <div className="ml-auto flex shrink-0 items-center justify-end gap-3 whitespace-nowrap">
+          <div className="flex flex-wrap lg:flex-nowrap shrink-0 items-center justify-end gap-2 sm:gap-2.5 pt-2.5 lg:pt-0 border-t lg:border-t-0 border-gray-200/70">
             {actions}
           </div>
         )}

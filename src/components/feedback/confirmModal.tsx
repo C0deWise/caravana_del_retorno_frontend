@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useEffect, useId, useRef } from "react";
-import { motion, AnimatePresence } from "framer-motion";
+import React from "react";
+import { FrostedModal } from "./FrostedModal";
+import HorizontalSeparator from "@/components/layout/HorizontalSeparator";
 
 interface ConfirmModalProps {
   readonly isOpen: boolean;
@@ -24,24 +25,6 @@ export function ConfirmModal({
   cancelLabel = "Cancelar",
   loading = false,
 }: ConfirmModalProps) {
-  const titleId = useId();
-  const confirmButtonRef = useRef<HTMLButtonElement>(null);
-
-  useEffect(() => {
-    if (!isOpen) return;
-
-    confirmButtonRef.current?.focus();
-
-    const handleEscape = (event: KeyboardEvent) => {
-      if (event.key === "Escape" && !loading) {
-        onCancel();
-      }
-    };
-
-    document.addEventListener("keydown", handleEscape);
-    return () => document.removeEventListener("keydown", handleEscape);
-  }, [isOpen, loading, onCancel]);
-
   const handleConfirm = async () => {
     try {
       await onConfirm();
@@ -51,80 +34,66 @@ export function ConfirmModal({
   };
 
   return (
-    <AnimatePresence mode="wait">
-      {isOpen && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          exit={{ opacity: 0 }}
-          transition={{ duration: 0.2 }}
-          className="fixed inset-0 z-50 flex items-center justify-center bg-black/15 p-4 backdrop-blur-sm"
-          onClick={(e) => {
-            if (e.target === e.currentTarget && !loading) onCancel();
-          }}
-        >
-          <motion.div
-            initial={{ opacity: 0, scale: 0.95, y: 20 }}
-            animate={{ opacity: 1, scale: 1, y: 0 }}
-            exit={{ opacity: 0, scale: 0.95, y: 20 }}
-            transition={{ duration: 0.2, ease: "easeOut" }}
-            className="w-full max-w-lg rounded-xl bg-bg p-6 shadow-lg"
-            role="dialog"
-            aria-modal="true"
-            aria-labelledby={titleId}
-          >
-            <h2
-              id={titleId}
-              className="mb-4 text-center text-xl font-bold text-primary wrap-break-word"
-            >
-              {title}
-            </h2>
+    <FrostedModal
+      isOpen={isOpen}
+      onClose={() => {
+        if (!loading) onCancel();
+      }}
+      title={title}
+      showCloseButton={!loading}
+      closeOnBackdropClick={!loading}
+      maxWidth="max-w-md"
+    >
+      <div className="space-y-4">
+        <div className="h-1 w-full rounded-full overflow-hidden">
+          <HorizontalSeparator />
+        </div>
 
-            {details.length > 0 && (
-              <div className="mb-6 text-center text-base text-text wrap-break-word max-h-[60vh] overflow-y-auto px-2">
-                {details.length === 1 ? (
-                  <p className="whitespace-pre-wrap">{details[0]}</p>
-                ) : (
-                  <ul className="list-disc space-y-1 pl-5 text-left">
-                    {details.map((item, idx) => {
-                      const key =
-                        typeof item === "string"
-                          ? item
-                          : (React.isValidElement(item) && item.key) || idx;
-                      return (
-                        <li key={key} className="whitespace-pre-wrap">
-                          {item}
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
-              </div>
+        {details.length > 0 && (
+          <div className="text-sm sm:text-base text-text wrap-break-word max-h-[55dvh] overflow-y-auto px-1">
+            {details.length === 1 ? (
+              <p className="whitespace-pre-wrap text-center">{details[0]}</p>
+            ) : (
+              <ul className="list-disc space-y-1.5 pl-5 text-left">
+                {details.map((item, idx) => {
+                  const key =
+                    typeof item === "string"
+                      ? item
+                      : (React.isValidElement(item) && item.key) || idx;
+                  return (
+                    <li key={key} className="whitespace-pre-wrap">
+                      {item}
+                    </li>
+                  );
+                })}
+              </ul>
             )}
+          </div>
+        )}
 
-            <div className="flex gap-3">
-              <button
-                ref={confirmButtonRef}
-                type="button"
-                onClick={() => void handleConfirm()}
-                disabled={loading}
-                className="flex-1 cursor-pointer rounded-lg bg-success py-2.5 text-base font-semibold text-text-inverse transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {loading ? "Procesando..." : confirmLabel}
-              </button>
+        <div className="flex flex-col-reverse sm:flex-row gap-3 pt-1">
+          <button
+            type="button"
+            onClick={onCancel}
+            disabled={loading}
+            className="w-full sm:flex-1 cursor-pointer rounded-xl border border-gray-300 bg-white py-3 text-sm sm:text-base font-medium text-gray-700 hover:bg-gray-50 transition-all disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {cancelLabel}
+          </button>
 
-              <button
-                type="button"
-                onClick={onCancel}
-                disabled={loading}
-                className="flex-1 cursor-pointer rounded-lg bg-danger py-2.5 text-base font-semibold text-text-inverse transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
-              >
-                {cancelLabel}
-              </button>
-            </div>
-          </motion.div>
-        </motion.div>
-      )}
-    </AnimatePresence>
+          <button
+            type="button"
+            onClick={() => void handleConfirm()}
+            disabled={loading}
+            className="w-full sm:flex-1 flex items-center justify-center gap-2 cursor-pointer rounded-xl bg-accent-green py-3 text-sm sm:text-base font-medium text-white shadow-lg shadow-accent-green/20 hover:brightness-110 transition-all disabled:cursor-not-allowed disabled:opacity-50"
+          >
+            {loading && (
+              <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
+            )}
+            <span>{loading ? "Procesando..." : confirmLabel}</span>
+          </button>
+        </div>
+      </div>
+    </FrostedModal>
   );
 }

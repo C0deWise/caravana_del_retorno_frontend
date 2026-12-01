@@ -54,7 +54,7 @@ export default function PageTransition({
   }, []);
 
   return (
-    <div className="relative min-h-[100px] h-full flex flex-col">
+    <div className="relative flex-1 min-h-0 h-full flex flex-col overflow-hidden">
       {loading && (
         <div className="absolute inset-0 flex items-center justify-center bg-white/20 backdrop-blur-sm z-10 rounded-lg">
           <Spinner size="lg" />
@@ -62,7 +62,7 @@ export default function PageTransition({
       )}
       <div
         ref={containerRef}
-        className="w-full flex-1 flex flex-col"
+        className="w-full flex-1 min-h-0 flex flex-col overflow-y-auto overscroll-none"
         style={{ visibility: loading ? "hidden" : "visible" }}
       >
         {children}

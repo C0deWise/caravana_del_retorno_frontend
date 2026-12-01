@@ -13,6 +13,8 @@ const inter = Inter({
 
 export const viewport: Viewport = {
   themeColor: "#024059",
+  maximumScale: 1,
+  userScalable: false,
 };
 
 export const metadata: Metadata = {
