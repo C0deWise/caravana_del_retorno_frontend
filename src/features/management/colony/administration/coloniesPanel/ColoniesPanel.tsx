@@ -2,9 +2,10 @@
 
 import { useMemo, useState, useEffect, useCallback } from "react";
 import Spinner from "@/components/feedback/Spinner";
+import { ErrorCard } from "@/components/feedback/ErrorCard";
 import { AnimatedList } from "@/components/common/AnimatedList";
 import { SearchInput } from "@/components/forms/SearchInput";
-import HorizontalSeparator from "@/components/layout/HorizontalSeparator";
+import { AdminPanelHeader } from "@/components/layout/AdminPanelHeader";
 import { useListColonies } from "../../hooks/useListColonies";
 import { ColonyCard } from "./ColonyCard";
 import { CreateColonyButton } from "../createColony/components/CreateColonyButton";
@@ -47,68 +48,22 @@ export function ColoniesPanel() {
 
   return (
     <div className="flex-1 min-h-0 h-full max-h-full flex flex-col w-full overflow-hidden">
-      <div className="shrink-0 relative z-20 px-4 pt-6 sm:px-6 sm:pt-4 md:px-8 md:pt-5">
-        <header className="relative p-4 sm:p-5 md:p-6 rounded-2xl bg-white/75 backdrop-blur-md border border-white/70 shadow-md">
-          {/* Pill flotante de registros en móvil */}
-          <span className="sm:hidden absolute -top-4 -right-2 inline-flex items-center px-2.5 py-0.5 rounded-full bg-white border border-secondary/30 text-secondary text-[11px] font-bold shadow-sm">
-            {filteredColonies.length}{" "}
-            {filteredColonies.length === 1 ? "registro" : "registros"}
-          </span>
-
-          {/* Móvil (< sm): Izquierda (Administración + Colonias), Derecha (Botón ocupando la altura) */}
-          <div className="flex sm:hidden items-stretch justify-between gap-3">
-            <div className="flex flex-col justify-center min-w-0">
-              <span className="text-[11px] font-semibold text-text-muted uppercase tracking-wider leading-none mb-1">
-                Administración
-              </span>
-              <h1 className="text-2xl font-black text-primary leading-none">
-                Colonias
-              </h1>
-            </div>
-
-            <div className="flex shrink-0">
-              <CreateColonyButton onRefresh={refetch} />
-            </div>
-          </div>
-
-          {/* Tablet y Desktop (sm+): Título + pill en la misma línea de Colonias */}
-          <div className="hidden sm:flex items-center justify-between gap-4">
-            <div className="min-w-0">
-              <span className="text-xs font-semibold text-text-muted uppercase tracking-wider block">
-                Administración
-              </span>
-              <div className="flex items-center gap-3">
-                <h1 className="text-3xl font-black text-primary leading-tight">
-                  Colonias
-                </h1>
-                <span className="inline-flex items-center px-3 py-1 rounded-full bg-secondary/10 text-secondary text-sm font-bold shrink-0">
-                  {filteredColonies.length}{" "}
-                  {filteredColonies.length === 1 ? "registro" : "registros"}
-                </span>
-              </div>
-            </div>
-
-            <div className="shrink-0">
-              <CreateColonyButton onRefresh={refetch} />
-            </div>
-          </div>
-
-          <div className="h-1 w-full rounded-full overflow-hidden my-3.5">
-            <HorizontalSeparator />
-          </div>
-
-          <div className="w-full lg:max-w-md">
-            <SearchInput
-              placeholder="Buscar por ciudad, departamento o país..."
-              onSearch={handleSearch}
-              value={searchQuery}
-              loading={loading}
-              minLength={1}
-              debounceTime={0}
-            />
-          </div>
-        </header>
-      </div>
+      <AdminPanelHeader
+        title="Colonias"
+        count={filteredColonies.length}
+        action={<CreateColonyButton onRefresh={refetch} />}
+      >
+        <div className="w-full lg:max-w-md">
+          <SearchInput
+            placeholder="Buscar por ciudad, departamento o país..."
+            onSearch={handleSearch}
+            value={searchQuery}
+            loading={loading}
+            minLength={1}
+            debounceTime={0}
+          />
+        </div>
+      </AdminPanelHeader>
 
       <main className="flex-1 min-h-0 overflow-y-auto -mt-36 pt-40 sm:-mt-44 sm:pt-48 px-4 pb-4 sm:px-6 sm:pb-6 md:px-8 md:pb-8 space-y-6">
         {loading && (
@@ -120,21 +75,7 @@ export function ColoniesPanel() {
           </div>
         )}
 
-        {error && (
-          <div className="flex justify-center py-6">
-            <div className="bg-red-50 border border-red-200 text-red-600 rounded-2xl p-6 text-center w-full max-w-md shadow-sm">
-              <p className="font-bold mb-1.5">Error de conexión</p>
-              <p className="text-sm opacity-90">{error}</p>
-              <button
-                type="button"
-                onClick={() => refetch()}
-                className="mt-4 bg-accent-red text-white px-5 py-2 rounded-xl text-sm font-semibold hover:brightness-110 transition-all cursor-pointer"
-              >
-                Reintentar
-              </button>
-            </div>
-          </div>
-        )}
+        {error && <ErrorCard message={error} onRetry={() => refetch()} />}
 
         {!loading && !error && (
           <div className="mx-auto max-w-7xl">

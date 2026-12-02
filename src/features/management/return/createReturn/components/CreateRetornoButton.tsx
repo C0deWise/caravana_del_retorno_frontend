@@ -1,8 +1,8 @@
 "use client";
 
 import { useRef, useState } from "react";
-import { PlusIcon } from "@heroicons/react/24/solid";
-import { AnimatedModal } from "@/components/feedback/AnimatedModal";
+import { CreateButton } from "@/components/common/CreateButton";
+import { FrostedModal } from "@/components/feedback/FrostedModal";
 import { CreateRetornoModalForm } from "./CreateRetornoModalForm";
 
 interface CreateRetornoButtonProps {
@@ -29,27 +29,21 @@ export function CreateRetornoButton({ onRefresh }: CreateRetornoButtonProps) {
 
   return (
     <>
-      <button
-        type="button"
-        onClick={openModal}
-        className="flex items-center gap-2 px-4 py-2 bg-accent-green text-text-inverse hover:opacity-90 rounded-xl font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
-        title="Nuevo Retorno"
-      >
-        <PlusIcon className="w-7 h-7" />
-        <span>Nuevo Retorno</span>
-      </button>
+      <CreateButton label="Nuevo Retorno" onClick={openModal} />
 
-      <AnimatedModal isOpen={isOpen} onBackdropClick={closeModal}>
-        <div className="w-full bg-bg rounded-2xl shadow-2xl border border-bg-border">
-          <div className="p-1">
-            <CreateRetornoModalForm
-              ref={formRef}
-              onSuccess={handleSuccess}
-              onCancel={closeModal}
-            />
-          </div>
-        </div>
-      </AnimatedModal>
+      <FrostedModal
+        isOpen={isOpen}
+        title="Crear Retorno"
+        subtitle="Seleccione el año para el nuevo retorno."
+        onClose={closeModal}
+        maxWidth="max-w-md"
+      >
+        <CreateRetornoModalForm
+          ref={formRef}
+          onSuccess={handleSuccess}
+          onCancel={closeModal}
+        />
+      </FrostedModal>
     </>
   );
 }

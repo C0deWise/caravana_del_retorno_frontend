@@ -80,15 +80,15 @@ export function RetornoCard({ retorno, index, onRefresh }: RetornoCardProps) {
         title={`Retorno ${retorno.anio}`}
         subtitle={<ConfiguredTag value={retorno.estado} config={STATUS_CONFIG} />}
         actions={
-          <div className="flex gap-3">
+          <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-2 sm:gap-3 w-full sm:w-auto">
             <GenerateReportButton retornoId={retorno.codigo} retornoAnio={retorno.anio} />
             {nextState ? (
               <button
                 onClick={handleOpenConfirm}
-                className="flex items-center justify-center gap-2 px-4 py-2 bg-primary text-text-inverse hover:opacity-90 rounded-xl text-sm font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-3.5 sm:px-4 py-2 bg-accent-red text-text-inverse hover:opacity-90 rounded-xl text-sm font-semibold transition-all shadow-md active:scale-95 cursor-pointer"
                 title={`Cambiar estado a ${nextState}`}
               >
-                <ArrowPathIcon className="w-5 h-5" />
+                <ArrowPathIcon className="w-4 h-4 sm:w-5 sm:h-5" />
                 <span>Modificar Estado</span>
               </button>
             ) : null}
@@ -117,6 +117,7 @@ export function RetornoCard({ retorno, index, onRefresh }: RetornoCardProps) {
           loading={loading}
           confirmLabel="Confirmar Cambio"
           cancelLabel="Cancelar"
+          confirmVariant="danger"
         />
       )}
     </>

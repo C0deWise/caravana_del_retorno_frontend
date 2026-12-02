@@ -39,4 +39,13 @@ export const FEATURE_FLAGS = {
    * @default false
    */
   USE_NOTIFICATION_MOCKS: false,
+
+  /**
+   * Toggles the use of mock data for the returns list.
+   * If `true`, the UI will render predefined mock returns
+   * instead of fetching from the API.
+   * 
+   * @default false
+   */
+  USE_RETURN_MOCKS: false,
 };

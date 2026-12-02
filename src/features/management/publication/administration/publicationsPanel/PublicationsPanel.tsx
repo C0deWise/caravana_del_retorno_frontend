@@ -2,6 +2,7 @@
 
 import { useState, useEffect, useCallback } from "react";
 import Spinner from "@/components/feedback/Spinner";
+import { ErrorCard } from "@/components/feedback/ErrorCard";
 import { AnimatedList } from "@/components/common/AnimatedList";
 import { SearchInput } from "@/components/forms/SearchInput";
 import { CreatePublicationButton } from "@/features/management/publication/administration/createPublication/components/CreatePublicationButton";
@@ -163,20 +164,7 @@ export function PublicationsPanel() {
           </div>
         )}
 
-        {error && (
-          <div className="flex justify-center p-8">
-            <div className="bg-red-100 text-red-500 rounded-xl p-6 text-center w-full max-w-md shadow-sm">
-              <p className="font-semibold mb-2">Error de Conexión</p>
-              <p className="text-sm opacity-90">{error}</p>
-              <button
-                onClick={() => refetch()}
-                className="mt-4 bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-600 transition-colors"
-              >
-                Reintentar
-              </button>
-            </div>
-          </div>
-        )}
+        {error && <ErrorCard message={error} onRetry={() => refetch()} />}
 
         {!loading && !error && (
           <div className="mx-auto max-w-7xl px-10">

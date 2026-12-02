@@ -50,13 +50,9 @@ function CrearRetornoFeature() {
     <div className="flex min-h-screen flex-col bg-(--color-bg)">
       <div className="flex flex-1 items-start justify-center p-4 pt-16">
         <div className="w-full max-w-md rounded-lg bg-white p-8 shadow-xl">
-          <h1 className="page-title mb-4">
-            Creación de un retorno
-          </h1>
+          <h1 className="page-title mb-4">Creación de un retorno</h1>
 
-          <h2 className="mb-6 section-title">
-            Seleccione el año del retorno
-          </h2>
+          <h2 className="mb-6 section-title">Seleccione el año del retorno</h2>
 
           {error && (
             <div className="alert-error mb-4">
@@ -77,7 +73,7 @@ function CrearRetornoFeature() {
               className="w-full rounded-lg border border-gray-300 px-4 py-3 text-center text-lg focus:border-blue-500 focus:outline-none"
             >
               <option value="" disabled>
-                -- Seleccionar año --
+                Seleccionar año
               </option>
               {YEARS.map((year) => (
                 <option key={year} value={year}>
@@ -123,4 +119,3 @@ export default function CrearRetorno() {
     </RequireAuth>
   );
 }
-

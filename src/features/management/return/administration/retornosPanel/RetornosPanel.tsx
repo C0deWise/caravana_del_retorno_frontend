@@ -2,7 +2,9 @@
 
 import { useMemo } from "react";
 import Spinner from "@/components/feedback/Spinner";
+import { ErrorCard } from "@/components/feedback/ErrorCard";
 import { AnimatedList } from "@/components/common/AnimatedList";
+import { AdminPanelHeader } from "@/components/layout/AdminPanelHeader";
 import { useListReturn } from "../../shared/hooks/useListReturns";
 import { RetornoCard } from "./RetornoCard";
 import { CreateRetornoButton } from "../../createReturn/components/CreateRetornoButton";
@@ -22,38 +24,14 @@ export function RetornosPanel() {
   }, [returns]);
 
   return (
-    <div className="w-full">
-      <header className="mx-10 px-8 py-4 rounded-xl shadow-xl bg-bg-card sticky top-0 z-20">
-        <div className="flex items-center justify-between gap-10">
-          <div className="flex items-center flex-1">
-            <div className="shrink-0 pr-6">
-              <span className="text-sm font-medium text-text-muted uppercase tracking-wide mb-1 block">
-                Administración
-              </span>
-              <h1 className="text-3xl font-bold text-primary leading-none">
-                Retornos
-              </h1>
-            </div>
+    <div className="flex-1 min-h-0 h-full max-h-full flex flex-col w-full overflow-hidden">
+      <AdminPanelHeader
+        title="Retornos"
+        count={sortedReturns.length}
+        action={<CreateRetornoButton onRefresh={refetch} />}
+      />
 
-            <div className="w-px h-12 bg-bg-separator mx-4 shrink-0" />
-
-            <div className="shrink-0 px-6">
-              <span className="text-sm font-medium text-text-muted uppercase tracking-wide mb-1 block">
-                Total Registros
-              </span>
-              <span className="text-3xl font-bold text-secondary leading-none block">
-                {sortedReturns.length}
-              </span>
-            </div>
-          </div>
-
-          <div className="shrink-0 self-center">
-            <CreateRetornoButton onRefresh={refetch} />
-          </div>
-        </div>
-      </header>
-
-      <main className="space-y-8 pb-8 md:pb-10 pt-4">
+      <main className="flex-1 min-h-0 overflow-y-auto -mt-20 pt-24 sm:-mt-24 sm:pt-28 px-4 pb-4 sm:px-6 sm:pb-6 md:px-8 md:pb-8 space-y-6">
         {loading && (
           <div className="flex items-center justify-center py-12">
             <div className="flex items-center space-x-3 text-primary">
@@ -63,23 +41,10 @@ export function RetornosPanel() {
           </div>
         )}
 
-        {error && (
-          <div className="flex justify-center p-8">
-            <div className="bg-red-100 text-red-500 rounded-xl p-6 text-center w-full max-w-md shadow-sm">
-              <p className="font-semibold mb-2">Error de Conexión</p>
-              <p className="text-sm opacity-90">{error}</p>
-              <button
-                onClick={() => refetch()}
-                className="mt-4 bg-red-500 text-white px-4 py-2 rounded-lg text-sm font-bold hover:bg-red-600 transition-colors"
-              >
-                Reintentar
-              </button>
-            </div>
-          </div>
-        )}
+        {error && <ErrorCard message={error} onRetry={() => refetch()} />}
 
         {!loading && !error && (
-          <div className="mx-auto max-w-7xl px-10">
+          <div className="mx-auto max-w-7xl">
             <AnimatedList
               items={sortedReturns}
               keyExtractor={(retorno) => retorno.codigo.toString()}

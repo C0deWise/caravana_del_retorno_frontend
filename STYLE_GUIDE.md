@@ -74,7 +74,8 @@ El estilo glassmorphism depende de un fondo con color suave detrás para tener p
   ```text
   bg-white/95 backdrop-blur-xl rounded-2xl shadow-2xl border border-white/40 p-5 sm:p-6
   ```
-- **Encabezado del modal:** Fila flex con título (`text-xl sm:text-2xl font-bold text-primary`) + subtítulo (`text-sm sm:text-base text-text-muted mt-0.5`) a la izquierda (`flex-1 min-w-0 text-left`) y botón cerrar circular rojo (`shrink-0 rounded-full bg-red-500 text-white`) a la derecha. En formularios, colocar `HorizontalSeparator` debajo.
+- **Encabezado del modal:** Fila flex con título (`text-xl sm:text-2xl font-bold text-primary`) + subtítulo (`text-sm sm:text-base text-text-muted mt-0.5`) a la izquierda (`flex-1 min-w-0 text-left`) y botón cerrar circular rojo (`shrink-0 rounded-full bg-red-500 text-white`) a la derecha. Colocar `HorizontalSeparator` debajo del encabezado en todos los modales de formulario o detalle.
+- **Acciones en modales:** En modales de un solo paso o consulta (ej. `Crear Retorno`, `Generar Reporte`), usar la `X` superior para cerrar y dejar un único botón CTA principal a ancho completo (`w-full`) en lugar de duplicar con un botón `Cancelar`/`Cerrar`.
 - **Modales de confirmación (`ConfirmModal`):** Deben heredar la misma estética frosted (`FrostedModal`), con detalles claros y botones responsivos (`flex-col-reverse sm:flex-row`).
 - **Modales apilados:** Todo modal debe renderizarse vía `AnimatedModal` (con `createPortal` en `document.body`), `e.stopPropagation()` para no cerrar modales inferiores al tocar por fuera, y `modalStack` para que `Escape` solo cierre el modal superior y el bloqueo de scroll se mantenga hasta cerrar el último.
 

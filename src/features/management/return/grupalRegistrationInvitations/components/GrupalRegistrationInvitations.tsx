@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState } from "react";
 import { RequireAuth } from "@/auth/components/RequireAuth";
 import { ConfirmModal } from "@/components/feedback/confirmModal";
 import Spinner from "@/components/feedback/Spinner";
+import { ErrorCard } from "@/components/feedback/ErrorCard";
 import { useGrupalInscriptionList } from "../hooks/useGrupalInscriptionList.hook";
 import { useAcceptGrupalInvitation } from "../hooks/useAcceptGrupalInvitation.hook";
 import { useRejectGrupalInvitation } from "../hooks/useRejectGrupalInvitation.hook";
@@ -128,17 +129,7 @@ export default function ListGrupalInscription() {
       </div>
     );
   } else if (error) {
-    bodyContent = (
-      <div className="mx-auto max-w-3xl rounded-xl border border-bg-border bg-bg-card p-6">
-        <p className="text-sm text-text-muted">{error}</p>
-        <button
-          onClick={() => void refetch()}
-          className="mt-4 rounded-md bg-primary px-4 py-2 text-text-inverse"
-        >
-          Reintentar
-        </button>
-      </div>
-    );
+    bodyContent = <ErrorCard message={error} onRetry={() => void refetch()} />;
   } else {
     bodyContent = (
       <>

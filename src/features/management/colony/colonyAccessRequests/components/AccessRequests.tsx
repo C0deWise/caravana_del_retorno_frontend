@@ -10,6 +10,7 @@ import { useAcceptAccessRequest } from "../hooks/useAcceptAccessRequest";
 import { useRejectAccessRequest } from "../hooks/useRejectAccessRequest";
 import { RequestList } from "./RequestList";
 import Spinner from "@/components/feedback/Spinner";
+import { ErrorCard } from "@/components/feedback/ErrorCard";
 import { formatColonyLabel } from "../utils/formatters";
 import type { AccessRequest } from "../types/access-request.types";
 import { useToast } from "@/components/feedback/Toast";
@@ -155,17 +156,7 @@ export default function AccessRequests() {
             </div>
           )}
 
-          {error && (
-            <div className="mx-auto max-w-3xl rounded-xl border border-bg-border bg-bg-card p-6">
-              <p className="text-sm text-text-muted">{error}</p>
-              <button
-                onClick={() => void refetch()}
-                className="mt-4 rounded-md bg-primary px-4 py-2 text-text-inverse"
-              >
-                Reintentar
-              </button>
-            </div>
-          )}
+          {error && <ErrorCard message={error} onRetry={() => void refetch()} />}
 
           {!isLoading && !error && (
             <>

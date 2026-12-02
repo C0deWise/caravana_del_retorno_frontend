@@ -8,8 +8,8 @@ import { useListColonies } from "@/features/management/colony/hooks/useListColon
 import { ColonyData } from "@/types/colony.types";
 import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/solid";
 import { SelectField } from "@/components/forms/SelectField";
-import { Autocomplete } from "@/components/forms/Autocomplete";
 import { useToast } from "@/components/feedback/Toast";
+import HorizontalSeparator from "@/components/layout/HorizontalSeparator";
 
 interface GenerateReportModalFormProps {
     readonly retornoId: number;
@@ -27,7 +27,6 @@ export function GenerateReportModalForm({ retornoId, retornoAnio, onCancel }: Ge
         isAdmin ? null : (user?.codigo_colonia ?? null)
     );
     const [previewUrl, setPreviewUrl] = useState<string | null>(null);
-    const [colonySearch, setColonySearch] = useState("");
 
     const { listColonies, colonies, loading: loadingColonies } = useListColonies();
     const { generateReport, loading: loadingReport } = UseGenerateReport();
@@ -85,13 +84,12 @@ export function GenerateReportModalForm({ retornoId, retornoAnio, onCancel }: Ge
         }
     };
 
-    const filteredColonies = useMemo(() => {
-        if (!colonySearch.trim()) return colonies;
-        const term = colonySearch.toLowerCase();
-        return colonies.filter((c) =>
-            formatColonyLabel(c).toLowerCase().includes(term)
-        );
-    }, [colonySearch, colonies]);
+    const colonyOptions = useMemo(() => {
+        return colonies.map((c) => ({
+            value: c.codigo.toString(),
+            label: formatColonyLabel(c),
+        }));
+    }, [colonies]);
 
     const handleOpenFullscreen = () => {
         if (previewUrl) {
@@ -110,15 +108,18 @@ export function GenerateReportModalForm({ retornoId, retornoAnio, onCancel }: Ge
     };
 
     return (
-        <div className="p-6 bg-bg flex flex-col h-full max-h-[85vh] rounded-xl shadow-lg">
-            <h2 className="text-xl font-bold text-primary mb-1 outline-none">
-                Generar Reporte - Retorno {retornoAnio}
-            </h2>
-            <p className="text-sm text-text-muted mb-6">
-                {getSubtitleText()}
-            </p>
+        <div className="flex flex-col max-h-[75vh]">
+            <div className="h-1 w-full rounded-full overflow-hidden mb-4 shrink-0">
+                <HorizontalSeparator />
+            </div>
 
-            <div className="space-y-4 mb-6">
+            {!isAdmin && (
+                <p className="text-sm text-text-muted mb-4">
+                    {getSubtitleText()}
+                </p>
+            )}
+
+            <div className="space-y-4 mb-4">
                 {isAdmin && (
                     <SelectField
                         label="Tipo de reporte"
@@ -145,30 +146,25 @@ export function GenerateReportModalForm({ retornoId, retornoAnio, onCancel }: Ge
                 )}
 
                 {isAdmin && reportType === "colony" && (
-                    <div className="relative">
-                        <Autocomplete
-                            label="Colonia"
-                            placeholder="Buscar colonia..."
-                            onSearch={setColonySearch}
-                            results={filteredColonies}
-                            loading={loadingColonies}
-                            minLength={0}
-                            getDisplayValue={(c) => formatColonyLabel(c)}
-                            onSelect={(c) => {
-                                setSelectedColony(c.codigo);
-                                setColonySearch(formatColonyLabel(c));
-                            }}
-                            renderItem={(c) => (
-                                <div className="px-4 py-3 text-sm">
-                                    {formatColonyLabel(c)}
-                                </div>
-                            )}
-                        />
-                    </div>
+                    <SelectField
+                        label="Colonia"
+                        instanceId="report-colony-select"
+                        inputId="report-colony-select-input"
+                        options={colonyOptions}
+                        value={colonyOptions.find((opt) => opt.value === selectedColony?.toString()) || null}
+                        onChange={(option) => {
+                            setSelectedColony(option ? Number.parseInt(option.value) : null);
+                            setPreviewUrl(null);
+                        }}
+                        placeholder={loadingColonies ? "Cargando colonias..." : "Buscar colonia..."}
+                        isLoading={loadingColonies}
+                        isSearchable
+                        isClearable
+                    />
                 )}
             </div>
 
-            <div className="flex gap-3 mb-4">
+            <div className="mb-2">
                 <button
                     type="button"
                     onClick={() => void handleGenerate()}
@@ -176,28 +172,20 @@ export function GenerateReportModalForm({ retornoId, retornoAnio, onCancel }: Ge
                         (isAdmin && reportType === "colony" && !selectedColony) ||
                         loading
                     }
-                    className="flex-1 py-3 rounded-xl font-bold bg-secondary text-text-inverse hover:opacity-90 disabled:opacity-40 disabled:cursor-not-allowed transition-all shadow-lg"
+                    className="w-full bg-secondary hover:bg-secondary/90 text-white font-medium py-2.5 px-6 rounded-xl transition-all shadow-md disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer"
                 >
                     {loadingReport ? "Generando..." : "Generar reporte"}
-                </button>
-
-                <button
-                    type="button"
-                    onClick={onCancel}
-                    className="flex-1 py-3 rounded-xl font-bold border border-bg-border text-text hover:bg-bg-card transition-all"
-                >
-                    Cerrar
                 </button>
             </div>
 
             {previewUrl && (
-                <div className="mt-4 w-full flex-1 flex flex-col rounded-lg border border-bg-border overflow-hidden min-h-[40vh]">
-                    <div className="bg-bg-card px-4 py-2 border-b border-bg-border flex justify-between items-center">
+                <div className="mt-4 w-full flex-1 flex flex-col rounded-xl border border-gray-200 bg-white/80 overflow-hidden min-h-[40vh]">
+                    <div className="bg-white/90 px-4 py-2.5 border-b border-gray-200 flex justify-between items-center">
                         <span className="text-sm font-semibold text-text-muted">Vista previa</span>
                         <button
                             type="button"
                             onClick={handleOpenFullscreen}
-                            className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors"
+                            className="flex items-center gap-1.5 text-xs font-semibold text-primary hover:text-primary/80 transition-colors cursor-pointer"
                             title="Abrir en pantalla completa (nueva pestaña)"
                         >
                             <ArrowTopRightOnSquareIcon className="w-4 h-4" />

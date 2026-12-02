@@ -13,6 +13,7 @@ interface ConfirmModalProps {
   readonly confirmLabel?: string;
   readonly cancelLabel?: string;
   readonly loading?: boolean;
+  readonly confirmVariant?: "primary" | "danger";
 }
 
 export function ConfirmModal({
@@ -24,6 +25,7 @@ export function ConfirmModal({
   confirmLabel = "Confirmar",
   cancelLabel = "Cancelar",
   loading = false,
+  confirmVariant = "primary",
 }: ConfirmModalProps) {
   const handleConfirm = async () => {
     try {
@@ -85,7 +87,11 @@ export function ConfirmModal({
             type="button"
             onClick={() => void handleConfirm()}
             disabled={loading}
-            className="w-full sm:flex-1 flex items-center justify-center gap-2 cursor-pointer rounded-xl bg-accent-green py-3 text-sm sm:text-base font-medium text-white shadow-lg shadow-accent-green/20 hover:brightness-110 transition-all disabled:cursor-not-allowed disabled:opacity-50"
+            className={`w-full sm:flex-1 flex items-center justify-center gap-2 cursor-pointer rounded-xl py-3 text-sm sm:text-base font-medium text-white shadow-md hover:brightness-110 transition-all disabled:cursor-not-allowed disabled:opacity-50 ${
+              confirmVariant === "danger"
+                ? "bg-accent-red"
+                : "bg-accent-green"
+            }`}
           >
             {loading && (
               <span className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
