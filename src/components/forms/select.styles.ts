@@ -47,6 +47,23 @@ export const getSelectStyles = <
     ...base,
     padding: 0,
   }),
+  clearIndicator: (base) => ({
+    ...base,
+    color: "var(--color-text-muted)",
+    cursor: "pointer",
+    padding: "4px",
+    marginRight: "4px",
+    borderRadius: "0.375rem",
+    transition: "all 0.15s ease",
+    ":hover": {
+      color: "var(--color-accent-red)",
+      backgroundColor: "rgba(236, 30, 37, 0.1)",
+    },
+    svg: {
+      width: "18px",
+      height: "18px",
+    },
+  }),
   option: (base, state) => {
     let backgroundColor = "transparent";
     if (state.isSelected) {

@@ -478,19 +478,17 @@ textarea,
 
 @layer utilities {
   .animate-marquee {
-    display: inline-block;
+    display: inline-flex;
     white-space: nowrap;
-    animation: marquee var(--marquee-duration, 5s) linear infinite alternate;
+    animation: marquee var(--marquee-duration, 6s) linear infinite;
   }
 
   @keyframes marquee {
-
     0%,
-    10% {
+    15% {
       transform: translateX(0);
     }
 
-    90%,
     100% {
       transform: translateX(var(--marquee-dist, -10px));
     }

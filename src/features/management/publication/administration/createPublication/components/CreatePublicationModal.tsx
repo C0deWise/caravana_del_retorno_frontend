@@ -3,7 +3,8 @@
 import { useState } from "react";
 import { useAuth } from "@/auth/context/AuthContext";
 import { useCreatePublication } from "../hooks/useCreatePublication";
-import { AnimatedModal } from "@/components/feedback/AnimatedModal";
+import { FrostedModal } from "@/components/feedback/FrostedModal";
+import HorizontalSeparator from "@/components/layout/HorizontalSeparator";
 import { useLocalMultimedia } from "../hooks/useLocalMultimedia";
 import Spinner from "@/components/feedback/Spinner";
 import { PublicationBasicInfo } from "./PublicationBasicInfo";
@@ -100,77 +101,77 @@ export function CreatePublicationModal({ isOpen, onClose, onRefresh, fixedRetorn
 
   return (
     <>
-      <AnimatedModal isOpen={isOpen} onBackdropClick={handleClose} maxWidth="max-w-2xl">
-        <div className="w-full bg-bg rounded-2xl shadow-2xl border border-bg-border overflow-hidden">
-          <div className="p-5 md:p-6">
-            <h2 className="mb-4 text-2xl font-bold text-primary">Crear Nueva Publicación</h2>
+      <FrostedModal
+        isOpen={isOpen}
+        onClose={handleClose}
+        title="Crear Nueva Publicación"
+        subtitle="Completa la información y adjunta archivos multimedia."
+        maxWidth="max-w-2xl"
+      >
+        <div className="h-1 w-full rounded-full overflow-hidden mb-4">
+          <HorizontalSeparator />
+        </div>
 
-            {success ? (
-              <div className="rounded-xl bg-success/10 p-6 text-center text-success border border-success/20">
-                <div className="text-lg font-bold">¡Publicación creada exitosamente!</div>
-                {items.length > 0 && <div className="text-sm mt-2">Los archivos multimedia también han sido subidos.</div>}
+        {success ? (
+          <div className="rounded-xl bg-accent-green/10 p-6 text-center text-accent-green border border-accent-green/20">
+            <div className="text-lg font-bold">¡Publicación creada exitosamente!</div>
+            {items.length > 0 && (
+              <div className="text-sm mt-2">
+                Los archivos multimedia también han sido subidos.
               </div>
-            ) : (
-              <form onSubmit={handleSubmit} className="flex flex-col gap-4">
-                <PublicationBasicInfo
-                  titulo={titulo}
-                  setTitulo={setTitulo}
-                  resena={resena}
-                  setResena={setResena}
-                  isLoading={isLoading}
-                />
-
-                <div className="flex items-center justify-between mt-2 mb-1">
-                  <div className="flex flex-col">
-                    <span className="text-sm font-bold text-text">Archivos Seleccionados</span>
-                    <span className="text-xs text-text-muted">{items.length} archivo(s)</span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setIsMultimediaModalOpen(true)}
-                    disabled={isLoading}
-                    className="flex items-center gap-2 px-5 py-2.5 rounded-xl bg-primary text-white font-bold hover:opacity-90 shadow-sm transition-all text-sm disabled:opacity-50"
-                  >
-                    <PhotoIcon className="w-5 h-5" />
-                    Adjuntar archivos
-                  </button>
-                </div>
-
-                <PublicationMultimediaList
-                  items={items}
-                  remove={remove}
-                  uploadStates={uploadStates}
-                />
-
-                {createError && (
-                  <p className="text-sm text-accent-red mt-2 font-medium bg-accent-red/10 p-3 rounded-lg">
-                    {createError}
-                  </p>
-                )}
-
-                <div className="flex justify-end gap-3">
-                  <button
-                    type="button"
-                    onClick={handleClose}
-                    disabled={isLoading}
-                    className="rounded-xl px-5 py-2.5 text-sm font-bold text-text hover:bg-bg-hover transition-colors disabled:opacity-50"
-                  >
-                    Cancelar
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={isLoading || !titulo.trim() || !resena.trim()}
-                    className="flex items-center gap-2 rounded-xl bg-secondary px-6 py-2.5 text-sm font-bold text-text-inverse shadow-md hover:bg-secondary/90 hover:shadow-lg transition-all disabled:opacity-50 active:scale-95"
-                  >
-                    {isLoading && <Spinner size="sm" className="text-text-inverse" />}
-                    {submitButtonText}
-                  </button>
-                </div>
-              </form>
             )}
           </div>
-        </div>
-      </AnimatedModal>
+        ) : (
+          <form onSubmit={handleSubmit} className="flex flex-col gap-4">
+            <PublicationBasicInfo
+              titulo={titulo}
+              setTitulo={setTitulo}
+              resena={resena}
+              setResena={setResena}
+              isLoading={isLoading}
+            />
+
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 mt-1">
+              <div className="flex flex-col">
+                <span className="text-sm font-bold text-text">Archivos Seleccionados</span>
+                <span className="text-xs text-text-muted">{items.length} archivo(s)</span>
+              </div>
+              <button
+                type="button"
+                onClick={() => setIsMultimediaModalOpen(true)}
+                disabled={isLoading}
+                className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-primary text-white font-semibold hover:opacity-90 shadow-md transition-all text-sm disabled:opacity-50 cursor-pointer active:scale-95"
+              >
+                <PhotoIcon className="w-5 h-5" />
+                Adjuntar archivos
+              </button>
+            </div>
+
+            <PublicationMultimediaList
+              items={items}
+              remove={remove}
+              uploadStates={uploadStates}
+            />
+
+            {createError && (
+              <p className="text-sm text-accent-red font-medium bg-accent-red/10 p-3 rounded-xl">
+                {createError}
+              </p>
+            )}
+
+            <div className="pt-1">
+              <button
+                type="submit"
+                disabled={isLoading || !titulo.trim() || !resena.trim()}
+                className="w-full flex items-center justify-center gap-2 rounded-xl bg-secondary px-6 py-3 text-sm sm:text-base font-medium text-white shadow-md hover:bg-secondary/90 transition-all disabled:opacity-50 disabled:cursor-not-allowed cursor-pointer active:scale-[0.99]"
+              >
+                {isLoading && <Spinner size="sm" className="text-white" />}
+                {submitButtonText}
+              </button>
+            </div>
+          </form>
+        )}
+      </FrostedModal>
 
       <MultimediaSelectionModal
         isOpen={isMultimediaModalOpen}

@@ -33,8 +33,9 @@ export function MarqueeText({
 
         if (textWidth > containerWidth) {
           setIsOverflowing(true);
-          const dist = textWidth - containerWidth;
-          const duration = Math.max(minDuration, dist / speed);
+          const gap = 40;
+          const dist = textWidth + gap;
+          const duration = Math.max(minDuration, dist / speed) + 1;
 
           setMarqueeStyle({
             "--marquee-dist": `-${dist}px`,
@@ -64,15 +65,21 @@ export function MarqueeText({
 
   return (
     <div ref={containerRef} className="w-full overflow-hidden relative">
-      <p
-        ref={textRef}
+      <div
         style={isOverflowing ? marqueeStyle : undefined}
         className={`${className} ${
-          isOverflowing ? "animate-marquee" : "whitespace-nowrap inline-block"
+          isOverflowing ? "animate-marquee gap-10" : "whitespace-nowrap inline-block"
         }`}
       >
-        {text}
-      </p>
+        <span ref={textRef} className="inline-block shrink-0">
+          {text}
+        </span>
+        {isOverflowing && (
+          <span aria-hidden="true" className="inline-block shrink-0">
+            {text}
+          </span>
+        )}
+      </div>
     </div>
   );
 }

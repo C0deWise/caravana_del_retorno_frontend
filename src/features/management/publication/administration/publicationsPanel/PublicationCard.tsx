@@ -3,10 +3,11 @@
 import Image from "next/image";
 
 import { useState } from "react";
-import { NewspaperIcon, EyeIcon } from "@heroicons/react/24/solid";
+import { NewspaperIcon, EyeIcon, ArrowDownTrayIcon } from "@heroicons/react/24/solid";
 import ListCard from "@/components/common/ListCard";
 import { PublicationData, PublicationMultimedia } from "@/types/publication.types";
-import { AnimatedModal } from "@/components/feedback/AnimatedModal";
+import { FrostedModal } from "@/components/feedback/FrostedModal";
+import HorizontalSeparator from "@/components/layout/HorizontalSeparator";
 import { MarqueeText } from "@/components/common/MarqueeText";
 
 interface PublicationCardProps {
@@ -65,50 +66,94 @@ export function PublicationCard({ publication, index }: PublicationCardProps) {
       <ListCard
         index={index}
         icon={<NewspaperIcon className="w-7 h-7 text-text-inverse" />}
-        title={publication.titulo}
+        title={<MarqueeText text={publication.titulo} speed={30} />}
         subtitle={
-          <div className="flex items-center gap-2 text-sm text-text-muted">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0.5 text-xs sm:text-sm text-text-muted min-w-0 w-full">
             <span className="font-medium text-secondary">Autor: {authorName}</span>
             <span>•</span>
             <span>{formattedDate}</span>
             <span>•</span>
-            <span className="text-green-600">Publicado</span>
+            <span className="text-accent-green font-medium">Publicado</span>
           </div>
         }
         actions={
           <button
+            type="button"
             title="Ver publicación"
             onClick={() => setIsModalOpen(true)}
-            className="flex items-center gap-2 px-4 h-10 rounded-xl bg-primary text-text-inverse font-medium hover:bg-primary/90 transition-colors shadow-sm"
+            className="w-full sm:w-auto flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-primary text-text-inverse text-sm font-semibold hover:opacity-90 transition-all shadow-md active:scale-95 cursor-pointer"
           >
-            <EyeIcon className="w-5 h-5" />
+            <EyeIcon className="w-4 h-4 sm:w-5 sm:h-5" />
             <span>Ver publicación</span>
           </button>
         }
       />
-      <AnimatedModal isOpen={isModalOpen} onBackdropClick={() => setIsModalOpen(false)}>
-        <div className="bg-bg-card rounded-xl p-6 shadow-xl border border-bg-border/50">
-          <h2 className="text-2xl font-bold text-primary mb-4">{publication.titulo}</h2>
-          <div className="space-y-4 text-text">
-            <div>
-              <span className="font-semibold text-secondary block mb-1">Reseña</span>
-              <p className="text-sm bg-bg p-3 rounded-lg border border-bg-border/50">
-                {publication.resena || "Sin reseña"}
-              </p>
-            </div>
-            {publication.multimedia_lista && publication.multimedia_lista.length > 0 && (
-              <div className="w-full overflow-hidden">
-                <span className="font-semibold text-secondary block mb-2">Archivos Adjuntos</span>
-                <div className="flex flex-col gap-2 w-full overflow-hidden">
-                  {publication.multimedia_lista.map((file) => (
-                    <a
+      <FrostedModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        title={publication.titulo}
+        subtitle={`Autor: ${authorName} • ${formattedDate}`}
+        maxWidth="max-w-lg"
+      >
+        <div className="h-1 w-full rounded-full overflow-hidden mb-4">
+          <HorizontalSeparator />
+        </div>
+        <div className="space-y-5 text-text max-h-[65dvh] overflow-y-auto pr-1">
+          <div>
+            <span className="text-xs font-semibold uppercase tracking-wider text-text-muted block mb-1.5">
+              Reseña
+            </span>
+            <p className="text-sm sm:text-base text-text leading-relaxed whitespace-pre-line">
+              {publication.resena || "Sin reseña"}
+            </p>
+          </div>
+          {publication.multimedia_lista && publication.multimedia_lista.length > 0 && (
+            <div className="w-full overflow-hidden">
+              <span className="text-xs font-semibold uppercase tracking-wider text-text-muted block mb-2">
+                Archivos Adjuntos
+              </span>
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 w-full">
+                {publication.multimedia_lista.map((file) => {
+                  const isImage =
+                    file.tipo?.toLowerCase().includes("imag") ||
+                    /(png|jpg|jpeg|webp)/.test(file.formato?.toLowerCase() || "");
+                  const isVideo =
+                    file.tipo?.toLowerCase().includes("vid") ||
+                    file.formato?.toLowerCase().includes("mp4");
+
+                  if (isImage || isVideo) {
+                    return (
+                      <div
+                        key={file.codigo}
+                        className="group relative block rounded-xl overflow-hidden border border-gray-200 bg-white"
+                      >
+                        <div className="relative w-full aspect-video bg-gray-100">
+                          {renderFilePreview(file)}
+                        </div>
+                        <div className="px-3 py-2 bg-white flex items-center justify-between gap-2 border-t border-gray-100">
+                          <span className="text-xs font-medium text-text truncate">
+                            {file.descripcion || `Archivo ${file.tipo}`}
+                          </span>
+                          <a
+                            href={file.url}
+                            download={file.descripcion || `archivo-${file.codigo}`}
+                            title="Descargar"
+                            aria-label={`Descargar ${file.descripcion || "archivo"}`}
+                            className="shrink-0 p-1.5 rounded-lg text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                          >
+                            <ArrowDownTrayIcon className="w-4 h-4" />
+                          </a>
+                        </div>
+                      </div>
+                    );
+                  }
+
+                  return (
+                    <div
                       key={file.codigo}
-                      href={file.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="flex items-center gap-3 p-3 bg-bg rounded-lg border border-bg-border/50 hover:border-primary/50 transition-colors group w-full overflow-hidden"
+                      className="flex items-center gap-3 p-3 bg-white/80 rounded-xl border border-gray-200 w-full overflow-hidden"
                     >
-                      <div className="relative shrink-0 w-10 h-10 flex items-center justify-center bg-primary/10 text-primary rounded-lg group-hover:bg-primary group-hover:text-white transition-colors overflow-hidden">
+                      <div className="relative shrink-0 w-10 h-10 flex items-center justify-center bg-primary/10 text-primary rounded-lg overflow-hidden">
                         {renderFilePreview(file)}
                       </div>
                       <div className="flex-1 min-w-0 overflow-hidden">
@@ -121,26 +166,23 @@ export function PublicationCard({ publication, index }: PublicationCardProps) {
                           {file.tipo} • {file.formato}
                         </p>
                       </div>
-                    </a>
-                  ))}
-                </div>
+                      <a
+                        href={file.url}
+                        download={file.descripcion || `archivo-${file.codigo}`}
+                        title="Descargar"
+                        aria-label={`Descargar ${file.descripcion || "archivo"}`}
+                        className="shrink-0 p-2 rounded-lg text-primary hover:bg-primary/10 transition-colors cursor-pointer"
+                      >
+                        <ArrowDownTrayIcon className="w-4 h-4" />
+                      </a>
+                    </div>
+                  );
+                })}
               </div>
-            )}
-            <div className="flex flex-wrap gap-4 text-sm text-text-muted mt-4">
-              <div><span className="font-semibold">Autor:</span> {authorName}</div>
-              <div><span className="font-semibold">Fecha:</span> {formattedDate}</div>
             </div>
-          </div>
-          <div className="mt-6 flex justify-end">
-            <button
-              onClick={() => setIsModalOpen(false)}
-              className="px-4 py-2 bg-bg-separator hover:bg-bg-border text-text font-medium rounded-lg transition-colors"
-            >
-              Cerrar
-            </button>
-          </div>
+          )}
         </div>
-      </AnimatedModal>
+      </FrostedModal>
     </>
   );
 }

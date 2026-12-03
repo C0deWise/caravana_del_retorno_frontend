@@ -48,4 +48,13 @@ export const FEATURE_FLAGS = {
    * @default false
    */
   USE_RETURN_MOCKS: false,
+
+  /**
+   * Toggles the use of mock data for the publications list.
+   * If `true`, the UI will render predefined mock publications
+   * instead of fetching from the API.
+   * 
+   * @default false
+   */
+  USE_PUBLICATION_MOCKS: false,
 };
