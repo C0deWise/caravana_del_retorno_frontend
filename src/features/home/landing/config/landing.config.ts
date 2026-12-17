@@ -35,6 +35,7 @@ export const TICKER_LABELS = [
   "Tradición",
   "Integración",
   "Memorias",
+  "Patrimonio",
 ] as const;
 
 /* ───────────── ¿Quiénes somos? ───────────── */
@@ -44,8 +45,14 @@ export const ABOUT_COPY = {
   eyebrow: "¿Quiénes somos?",
   title: "El Retorno es de todos",
   /** Texto institucional (redactado por el equipo). */
-  body: "La Caravana del Retorno nace de toda la comunidad florenciana. Los que tuvieron que salir del pueblo, a través de las décadas, han creado colonias de florencianos por todo el país y, uniendo esfuerzos para retornar, se dio origen a La Caravana del Retorno: cada ciertos años se organizan para regresar, aunque sea unos días, al lugar donde yacen sus raíces. La bienvenida la organiza un comité en Florencia, como quien recibe a un hijo que regresa a casa.",
+  body: "La Caravana del Retorno nace de toda la comunidad florenciana. Los que tuvieron que salir del pueblo, a través de las décadas, han creado colonias de florencianos por todo el país y en el exterior, uniendo esfuerzos para retornar. Así se dio origen a La Caravana del Retorno: cada ciertos años, los paisanos, sus familias y amigos se organizan para regresar, aunque sea unos días, al lugar donde yacen sus raíces. La bienvenida la organiza un comité en Florencia, como quien recibe a un hijo que regresa a casa.",
 };
+
+/** Año del primer Retorno (confirmado por la organización). */
+export const FIRST_RETURN_YEAR = 1968;
+
+/** Aniversario: el Retorno de 2028 cumple 60 años (bodas de diamante). */
+export const ANNIVERSARY_COPY = `Desde ${FIRST_RETURN_YEAR} · En 2028 celebramos 60 años: bodas de diamante`;
 
 /* ───────────── Pilares ───────────── */
 
@@ -74,7 +81,7 @@ export const PILLARS: readonly PillarItem[] = [
   {
     title: "Donaciones",
     description:
-      "Canalizamos aportes transparentes para obras y actividades que benefician a Florencia.",
+      "Canalizamos aportes transparentes para financiar a retornantes que necesiten apoyo monetario para poder volver y actividades que benefician a Florencia.",
     icon: "/home/icons/pilar-donaciones.svg",
   },
   {
@@ -150,12 +157,12 @@ export const JOURNEY_STEPS: readonly {
   {
     when: "Florencia",
     title: "La llegada",
-    text: "El pueblo los espera con bandas, bailes y comparsas. La caravana recorre todas las calles mientras todos se saludan y se reencuentran.",
+    text: "El pueblo los espera con bandas, bailes y comparsas. La caravana recorre todas las calles mientras todos se saludan, cantan y se reencuentran.",
   },
   {
     when: "Los días del Retorno",
     title: "El reencuentro",
-    text: "Actividades culturales, juegos tradicionales y serenatas: todo lo que lleva a recordar, a la nostalgia y al apapacho de volver al hogar. También hay carnavales, fiestas, bailes y mucho sentido de comunidad.",
+    text: "Actividades culturales, juegos tradicionales, gastronomía y serenatas: todo lo que lleva a recordar, a la nostalgia y al apapacho de volver al hogar. También hay carnavales, fiestas, bailes y mucho sentido de comunidad.",
   },
   {
     when: "Al final",
@@ -167,11 +174,11 @@ export const JOURNEY_STEPS: readonly {
 /**
  * "Cómo ser parte": todos están invitados; quien es de Florencia y necesita
  * alojamiento u otros servicios se une a su colonia; si no la encuentra,
- * contacta a la presidenta o a un presidente de colonia para crear una nueva.
+ * contacta al Coordinador General o a un presidente de colonia para crear una nueva.
  */
 export const JOIN_COPY = {
   eyebrow: "Cómo ser parte",
-  title: "Todos están invitados al Retorno",
+  title: "Todos están invitados a la Caravana del Retorno",
   options: [
     {
       title: "Ven a la fiesta",
@@ -180,12 +187,12 @@ export const JOIN_COPY = {
     },
     {
       title: "¿Eres de Florencia?",
-      text: "Si eres oriundo de Florencia y necesitas alojamiento, transporte o parqueadero, únete a la colonia de tu ciudad para solicitarlo.",
+      text: "Si eres oriundo de Florencia o necesitas alojamiento, transporte o parqueadero para participar en la Caravana del Retorno, únete a la colonia de tu ciudad para solicitarlo.",
       cta: { label: "Únete a tu colonia", href: "/auth/registro" },
     },
     {
       title: "¿No encuentras tu colonia?",
-      text: "Escríbele a la presidenta o a un presidente de colonia para empezar una nueva en tu ciudad.",
+      text: "Escríbele al Coordinador General o a algún presidente de colonia para construir una nueva en tu ciudad.",
       cta: { label: "Ver contactos", href: "/contacto" },
     },
   ],

@@ -46,7 +46,7 @@ export function SongSection() {
 /**
  * "Cómo ser parte" (fondo blanco que entra en olas): todos están invitados;
  * quien es de Florencia y necesita alojamiento se une a su colonia; si no la
- * encuentra, contacta a la presidenta o a un presidente de colonia para crear
+ * encuentra, contacta al Coordinador General o a un presidente de colonia para crear
  * una nueva.
  */
 export default function JoinSection() {

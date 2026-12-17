@@ -5,7 +5,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon, PauseIcon, PlayIcon } from "@heroicons/react/24/solid";
 import { kalam, montserrat } from "../config/fonts.config";
-import { ABOUT_COPY, PILLARS, PILLARS_TITLE, VALUES } from "../config/landing.config";
+import { ABOUT_COPY, ANNIVERSARY_COPY, PILLARS, PILLARS_TITLE, VALUES } from "../config/landing.config";
 import { CURVED_TOP, SECTION_TOP, UNDER_CURVE } from "../config/sections.config";
 import WaveEdge from "./WaveEdge";
 
@@ -63,6 +63,9 @@ export default function AboutSection() {
               {ABOUT_COPY.title}
             </h2>
             <p className="mt-3 text-sm leading-relaxed text-text md:text-base">{ABOUT_COPY.body}</p>
+            <p className={`${montserrat.className} mx-auto mt-4 w-fit rounded-full bg-primary px-4 py-1.5 text-xs font-bold uppercase tracking-[0.12em] text-text-inverse`}>
+              {ANNIVERSARY_COPY}
+            </p>
           </div>
 
           {/* Fila de tarjetas en movimiento. */}
