@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "@heroicons/react/24/solid";
 import { kalam } from "../config/fonts.config";
-import { JOIN_COPY, MORE_SONGS, MORE_SONGS_TITLE, SONG_VIDEO } from "../config/landing.config";
+import { JOIN_COPY, MORE_SONGS, MORE_SONGS_TITLE, SONG_VIDEO, type SongItem } from "../config/landing.config";
 import { CURVED_TOP, SECTION_TOP, UNDER_CURVE } from "../config/sections.config";
 import WaveEdge from "./WaveEdge";
 
@@ -11,64 +11,72 @@ import WaveEdge from "./WaveEdge";
  */
 const OPTION_STYLE = ["bg-accent-red", "bg-secondary", "bg-accent-green"];
 
+/** Permisos del reproductor de YouTube. */
+const YT_ALLOW =
+  "accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share";
+
+/** Video de YouTube en modo privacidad (sin cookies) y con carga diferida. */
+function YouTubeEmbed({ youtubeId, title }: Readonly<{ youtubeId: string; title: string }>) {
+  return (
+    <iframe
+      src={`https://www.youtube-nocookie.com/embed/${youtubeId}?rel=0`}
+      title={title}
+      loading="lazy"
+      allow={YT_ALLOW}
+      referrerPolicy="strict-origin-when-cross-origin"
+      allowFullScreen
+      className="size-full border-0"
+    />
+  );
+}
+
 /**
- * La canción del regreso (YouTube en modo privacidad, carga diferida) y una
- * lista de otras canciones sobre volver al pueblo, sobre azul a todo el ancho. Va al final de la página, antes de una franja blanca
- * (`FooterGap`) que separa su azul del azul del footer.
+ * La canción del regreso ("Regresar a mi pueblo", en grande) y, debajo, los
+ * videos de otras canciones sobre volver al pueblo, sobre azul a todo el
+ * ancho. Las canciones sin video aún se nombran al final. Va al final de la
+ * página, antes de una franja blanca (`FooterGap`) que separa su azul del azul
+ * del footer.
  */
 export function SongSection() {
+  const withVideo = MORE_SONGS.filter(
+    (song): song is SongItem & { youtubeId: string } => song.youtubeId !== null,
+  );
+  const withoutVideo = MORE_SONGS.filter((song) => song.youtubeId === null);
+
   return (
     <section aria-labelledby="cancion-title" className={`${CURVED_TOP} bg-primary ${SECTION_TOP} text-text-inverse ${UNDER_CURVE}`}>
       <WaveEdge className="text-primary" />
-      <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 text-center lg:px-12">
+      <div className="mx-auto flex max-w-5xl flex-col items-center gap-6 px-6 text-center lg:px-12">
         <div className="flex flex-col items-center gap-3">
           <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-yellow">{SONG_VIDEO.eyebrow}</p>
           <h2 id="cancion-title" className={`${kalam.className} text-3xl font-bold md:text-4xl`}>
             {SONG_VIDEO.phrase}
           </h2>
         </div>
-        <div className="aspect-video w-full overflow-hidden rounded-[1.75rem] shadow-2xl">
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${SONG_VIDEO.youtubeId}?rel=0`}
-            title={SONG_VIDEO.iframeTitle}
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-            className="size-full border-0"
-          />
+        <div className="aspect-video w-full max-w-4xl overflow-hidden rounded-[1.75rem] shadow-2xl">
+          <YouTubeEmbed youtubeId={SONG_VIDEO.youtubeId} title={SONG_VIDEO.iframeTitle} />
         </div>
-        <div className="flex w-full flex-col items-center gap-3">
-          <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-accent-yellow">{MORE_SONGS_TITLE}</h3>
-          <ul className="flex flex-wrap justify-center gap-2">
-            {MORE_SONGS.map((song) => {
-              const label = (
-                <>
-                  <span className="font-semibold">{song.title}</span>
-                  <span className="text-text-inverse/80"> · {song.artist}</span>
-                </>
-              );
-              const chip = "block rounded-full bg-text-inverse/10 px-4 py-1.5 text-sm ring-1 ring-text-inverse/20";
-              return (
-                <li key={song.title}>
-                  {song.url ? (
-                    <a
-                      href={song.url}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      aria-label={`${song.title}, de ${song.artist} (abre YouTube en otra pestaña)`}
-                      className={`${chip} transition-colors hover:bg-text-inverse/20 focus-visible:outline-2 focus-visible:outline-accent-yellow`}
-                    >
-                      {label}
-                    </a>
-                  ) : (
-                    <span className={chip}>{label}</span>
-                  )}
-                </li>
-              );
-            })}
-          </ul>
-        </div>
+
+        <h3 className="mt-6 text-sm font-bold uppercase tracking-[0.14em] text-accent-yellow">{MORE_SONGS_TITLE}</h3>
+        <ul className="grid w-full gap-6 sm:grid-cols-2 lg:grid-cols-3">
+          {withVideo.map((song) => (
+            <li key={song.title} className="flex flex-col gap-3 text-left">
+              <div className="aspect-video w-full overflow-hidden rounded-2xl shadow-xl ring-1 ring-text-inverse/15">
+                <YouTubeEmbed youtubeId={song.youtubeId} title={`${song.title}, de ${song.artist}`} />
+              </div>
+              <p className="text-sm">
+                <span className="font-semibold">{song.title}</span>
+                <span className="text-text-inverse/80"> · {song.artist}</span>
+              </p>
+            </li>
+          ))}
+        </ul>
+        {withoutVideo.length > 0 && (
+          <p className="text-sm text-text-inverse/80">
+            También:{" "}
+            {withoutVideo.map((song) => `${song.title} · ${song.artist}`).join(", ")}
+          </p>
+        )}
       </div>
     </section>
   );
