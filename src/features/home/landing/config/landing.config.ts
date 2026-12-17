@@ -12,17 +12,15 @@
 
 /* ───────────── Portada ───────────── */
 
-/** Lema y acción principal de la portada. */
+/** Lema, línea de apoyo y acciones de la portada. */
 export const HERO_COPY = {
-  motto:
-    "En Florencia, Cauca, siempre volvemos a nuestras raíces, volvemos a nuestra gente. Conoce más del Corazón Verde del Sur del Cauca.",
+  motto: "En Florencia, Cauca, siempre volvemos a nuestras raíces, volvemos a nuestra gente.",
+  intro: "Conoce más del Corazón Verde del Sur del Cauca.",
   cta: { label: "Sé parte del Retorno", href: "/auth/registro" },
+  more: { label: "Conoce nuestra historia", href: "#quienes-somos" },
 };
 
 /* ───────────── Valores ───────────── */
-
-/** Valores de la Caravana: etiquetas de las tarjetas de fotos de "¿Quiénes somos?". */
-export const VALUES = ["Reencuentro", "Comunidad", "Orgullo", "Cultura"] as const;
 
 /** Palabras de la franja en movimiento (en bucle, en este orden). */
 export const TICKER_LABELS = [
@@ -44,51 +42,71 @@ export const TICKER_LABELS = [
 export const ABOUT_COPY = {
   eyebrow: "¿Quiénes somos?",
   title: "El Retorno es de todos",
-  /** Texto institucional (redactado por el equipo). */
-  body: "La Caravana del Retorno nace de toda la comunidad florenciana. Los que tuvieron que salir del pueblo, a través de las décadas, han creado colonias de florencianos por todo el país y en el exterior, uniendo esfuerzos para retornar. Así se dio origen a La Caravana del Retorno: cada ciertos años, los paisanos, sus familias y amigos se organizan para regresar, aunque sea unos días, al lugar donde yacen sus raíces. La bienvenida la organiza un comité en Florencia, como quien recibe a un hijo que regresa a casa.",
+  /** Texto institucional (redactado por el equipo): frase principal y resto. */
+  lead: "La Caravana del Retorno nace de toda la comunidad florenciana.",
+  body: [
+    "Los que tuvieron que salir del pueblo, a través de las décadas, han creado colonias de florencianos por todo el país y en el exterior, uniendo esfuerzos para retornar.",
+    "Así se dio origen a La Caravana del Retorno: cada ciertos años, los paisanos, sus familias y amigos se organizan para regresar, aunque sea unos días, al lugar donde yacen sus raíces. La bienvenida la organiza un comité en Florencia, como quien recibe a un hijo que regresa a casa.",
+  ],
 };
 
 /** Año del primer Retorno (confirmado por la organización). */
 export const FIRST_RETURN_YEAR = 1968;
 
-/** Aniversario: el Retorno de 2028 cumple 60 años (bodas de diamante). */
-export const ANNIVERSARY_COPY = `Desde ${FIRST_RETURN_YEAR} · En 2028 celebramos 60 años: bodas de diamante`;
+/** Postal: lo que acompaña a la foto y al texto institucional. */
+export const POSTCARD_COPY = {
+  front: "Florencia, Cauca",
+  photoAlt: "Casas del pueblo de Florencia, Cauca",
+  imprint: "Tarjeta postal",
+  stampUnit: "años",
+  postmark: "FLORENCIA · CAUCA · COLOMBIA · ",
+  address: ["Para: los florencianos,", "dondequiera que estén"],
+  readLetter: "Leer la carta",
+  seePhoto: "Ver la foto",
+};
 
 /* ───────────── Pilares ───────────── */
 
-/** Pilar de la Caravana: título, descripción e ícono (`public/home/icons`). */
+/** Pilar de la Caravana: título, descripción y enlace (texto y destino). */
 export interface PillarItem {
   title: string;
   description: string;
-  icon: string;
+  action: string;
+  href: string;
 }
 
 export const PILLARS_TITLE = "Nuestros pilares";
+/** Invitación mientras no hay ninguna puerta abierta. */
+export const PILLARS_HINT = "Abre una puerta y conoce cada pilar.";
 
 export const PILLARS: readonly PillarItem[] = [
   {
     title: "Colonias",
     description:
       "Agrupan a los florencianos por ciudad para organizarse, viajar juntos y mantenerse en contacto.",
-    icon: "/home/icons/pilar-colonias.svg",
+    action: "Busca tu colonia",
+    href: "#colonias",
   },
   {
     title: "Caravana del Retorno",
     description:
       "Cada caravana es un reencuentro planificado: programación, actividades culturales, transporte, hospedaje y carnaval.",
-    icon: "/home/icons/pilar-caravana.svg",
+    action: "Mira cómo es el Retorno",
+    href: "#el-retorno",
   },
   {
     title: "Donaciones",
     description:
       "Canalizamos aportes transparentes para financiar a retornantes que necesiten apoyo monetario para poder volver y actividades que benefician a Florencia.",
-    icon: "/home/icons/pilar-donaciones.svg",
+    action: "Haz tu aporte",
+    href: "/donar",
   },
   {
     title: "Patrimonio",
     description:
       "Preservamos la memoria colectiva con fotografías, videos y testimonios de varias generaciones.",
-    icon: "/home/icons/pilar-patrimonio.svg",
+    action: "Recorre la memoria",
+    href: "/historia",
   },
 ];
 
@@ -131,7 +149,9 @@ export interface SongTrack {
   artist: string;
   youtubeId: string;
   description: string;
-  /** Color de la etiqueta del disco y del acento de la canción. */
+  /** Carátula ilustrada (320 × 180; en pequeño se ve el cuadrado del centro). */
+  cover: string;
+  /** Color de la etiqueta del disco, el mismo de la carátula. */
   color: string;
 }
 
@@ -140,6 +160,7 @@ export const SONG_TRACKS: readonly SongTrack[] = [
     title: "Regresar a mi pueblo",
     artist: "Vladimir Meneses",
     youtubeId: SONG_VIDEO.youtubeId,
+    cover: "/home/disco/regresar-a-mi-pueblo.svg",
     description:
       "La canción de un florenciano sobre la alegría de volver: el camino de regreso, la familia que espera y el pueblo que no se olvida.",
     color: "#f28f38",
@@ -148,6 +169,7 @@ export const SONG_TRACKS: readonly SongTrack[] = [
     title: "Pa' mi pueblo",
     artist: "Fierro Duro",
     youtubeId: "WaWo_1S51_E",
+    cover: "/home/disco/pa-mi-pueblo.svg",
     description: "Un canto al terruño y a las ganas de volver a las calles y a la gente de siempre.",
     color: "#038c4a",
   },
@@ -155,6 +177,7 @@ export const SONG_TRACKS: readonly SongTrack[] = [
     title: "Pueblito viejo",
     artist: "Garzón y Collazos",
     youtubeId: "g2dxLdFw_4c",
+    cover: "/home/disco/pueblito-viejo.svg",
     description:
       "Un clásico de la música andina colombiana en la voz del dueto Garzón y Collazos: la nostalgia por el pueblo de la infancia.",
     color: "#ffb900",
@@ -163,6 +186,7 @@ export const SONG_TRACKS: readonly SongTrack[] = [
     title: "Mi pueblo natal",
     artist: "Grupo Niche",
     youtubeId: "ixbIeqcsBUI",
+    cover: "/home/disco/mi-pueblo-natal.svg",
     description: "Salsa del Grupo Niche que le canta a la tierra donde uno nació y al deseo de regresar.",
     color: "#ec1e25",
   },
@@ -170,29 +194,37 @@ export const SONG_TRACKS: readonly SongTrack[] = [
     title: "El regreso",
     artist: "Efraín Orozco (versión Katie)",
     youtubeId: "7ZsDu5hY_rY",
+    cover: "/home/disco/el-regreso.svg",
     description: "Una canción del maestro caucano Efraín Orozco sobre volver a casa, en la versión de Katie.",
-    color: "#5fb3d9",
+    color: "#bcd4dc",
   },
   {
     title: "Te invito",
     artist: "Herencia de Timbiquí",
     youtubeId: "eaKG17XoQ48",
+    cover: "/home/disco/te-invito.svg",
     description: "Música del Pacífico caucano: una invitación a conocer la tierra, su gente y su fiesta.",
-    color: "#c56cf0",
+    color: "#ffe07a",
   },
   {
     title: "Te vengo a canta'",
     artist: "Grupo Bahía",
     youtubeId: "xq3M_h8LD_I",
+    cover: "/home/disco/te-vengo-a-canta.svg",
     description: "Grupo Bahía, referente de la música del Pacífico, con una canción de reencuentro y celebración.",
-    color: "#f28f38",
+    color: "#d9653a",
   },
 ];
 
-/** Canciones mencionadas por la organización que aún no tienen video. */
-export const SONGS_WITHOUT_VIDEO: readonly { title: string; artist: string }[] = [
-  { title: "El retorno soy yo", artist: "Vladimir Meneses" },
-];
+/** Textos del tocadiscos. */
+export const SONG_PLAYER_COPY = {
+  play: "Poner el disco",
+  counter: (current: number, total: number) => `Canción ${current} de ${total}`,
+  listLabel: "Canciones del regreso",
+  hint: "Elige una carátula o gira el disco para cambiar de canción.",
+  /** Da la vuelta a la etiqueta del disco. */
+  discLabel: "Caravana del Retorno · Florencia, Cauca · ",
+};
 
 /* ───────────── Próximo Retorno ───────────── */
 
@@ -205,10 +237,12 @@ export const NEXT_RETURN_YEAR = 2028;
  * llegada a Florencia y los días del Retorno).
  */
 export const JOURNEY_COPY = {
-  eyebrow: "El recorrido",
   title: "Así es el Retorno",
   intro: "De cada ciudad hasta las calles de Florencia.",
 };
+
+/** Letrero de la chiva que recorre la carretera: de ida y al salir del pueblo. */
+export const CHIVA_BOARD = { going: "FLORENCIA", leaving: String(NEXT_RETURN_YEAR) };
 
 /** Etapas del recorrido, en orden. */
 export const JOURNEY_STEPS: readonly {
@@ -260,12 +294,12 @@ export const JOIN_COPY = {
     {
       title: "¿Eres de Florencia?",
       text: "Si eres oriundo de Florencia o necesitas alojamiento, transporte o parqueadero para participar en la Caravana del Retorno, únete a la colonia de tu ciudad para solicitarlo.",
-      cta: { label: "Únete a tu colonia", href: "/auth/registro" },
+      cta: { label: "Únete a tu colonia", href: "/auth/registro", primary: true },
     },
     {
       title: "¿No encuentras tu colonia?",
       text: "Escríbele al Coordinador General o a algún presidente de colonia para construir una nueva en tu ciudad.",
-      cta: { label: "Ver contactos", href: "/contacto" },
+      cta: { label: "Ver contactos", href: "/contacto", primary: false },
     },
   ],
 };

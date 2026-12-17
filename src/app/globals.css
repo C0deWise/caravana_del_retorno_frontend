@@ -1,5 +1,12 @@
 @import "tailwindcss";
 
+/* Variante wide: álbum de la portada a los lados (escritorio, o tableta y ventana apaisadas). */
+@custom-variant wide {
+  @media (min-width: 1024px), (min-width: 768px) and (orientation: landscape) {
+    @slot;
+  }
+}
+
 @theme {
   /* Tipografía */
   --font-sans: var(--font-inter);

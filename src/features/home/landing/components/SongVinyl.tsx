@@ -1,256 +1,276 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
-import type { KeyboardEvent, PointerEvent } from "react";
-import { ChevronLeftIcon, ChevronRightIcon } from "@heroicons/react/24/solid";
-import { kalam } from "../config/fonts.config";
-import { SONG_TRACKS, SONGS_WITHOUT_VIDEO } from "../config/landing.config";
+import { useCallback, useRef, useState } from "react";
+import type { CSSProperties, PointerEvent } from "react";
+import Image from "next/image";
+import { PlayIcon } from "@heroicons/react/24/solid";
+import { youngSerif } from "../config/fonts.config";
+import { SONG_PLAYER_COPY, SONG_TRACKS } from "../config/landing.config";
+import { useYouTubePlayback, YOUTUBE_ORIGIN } from "../hooks/useYouTubePlayback";
 
 const COUNT = SONG_TRACKS.length;
-/** Grados que ocupa cada canción en el disco. */
+/** Grados que hay que girar el disco para pasar a la canción de al lado. */
 const STEP = 360 / COUNT;
-/** Por debajo de este giro (en grados) un arrastre cuenta como clic. */
+/** Por debajo de este giro (en grados) un arrastre cuenta como toque. */
 const DRAG_THRESHOLD = 4;
+/** Ángulo del brazo al empezar y al terminar la canción (en reposo es 0). */
+const ARM_START = 16;
+const ARM_END = 42;
 
-/** Ángulo del puntero respecto al centro del disco, en grados (0 = arriba). */
+const FOCUS = "focus-visible:outline-[3px] focus-visible:outline-offset-4 focus-visible:outline-accent-yellow";
+const wrap = (i: number) => ((i % COUNT) + COUNT) % COUNT;
+
+/** Ángulo del puntero respecto al centro del disco, en grados. */
 function pointerAngle(event: { clientX: number; clientY: number }, el: HTMLElement) {
   const rect = el.getBoundingClientRect();
-  const cx = rect.left + rect.width / 2;
-  const cy = rect.top + rect.height / 2;
-  return (Math.atan2(event.clientY - cy, event.clientX - cx) * 180) / Math.PI + 90;
+  const dy = event.clientY - (rect.top + rect.height / 2);
+  const dx = event.clientX - (rect.left + rect.width / 2);
+  return (Math.atan2(dy, dx) * 180) / Math.PI;
 }
 
 /** Diferencia angular más corta (entre -180 y 180). */
-function shortest(delta: number) {
-  return ((((delta + 180) % 360) + 360) % 360) - 180;
-}
+const shortest = (delta: number) => ((((delta + 180) % 360) + 360) % 360) - 180;
 
-/** Índice de la canción que queda arriba (bajo la aguja) para una rotación. */
-function indexFor(rotation: number) {
-  return ((Math.round(-rotation / STEP) % COUNT) + COUNT) % COUNT;
+interface Drag {
+  last: number;
+  turned: number;
+  from: number;
+  moved: boolean;
 }
 
 /**
- * Disco de vinilo con las canciones del regreso. La mitad de arriba asoma
- * desde el borde inferior de la sección; la canción que queda bajo la aguja
- * se reproduce en grande, con su título y una descripción.
+ * Tocadiscos con las canciones del regreso, tallado como las demás
+ * estampas de la página (dibujos en `public/home/disco`).
  *
- * Se gira arrastrando (mouse o dedo), tocando el nombre de una canción, con
- * los botones o con las flechas del teclado. Al soltar, el disco se acomoda
- * en la canción más cercana. Con "movimiento reducido" no hay animaciones.
+ * - Se elige una carátula y se toca "Poner el disco": solo entonces carga YouTube.
+ * - El disco gira mientras suena y el brazo avanza con la canción.
+ * - El disco se puede girar con mouse o dedo para cambiar de canción, y tocar
+ *   para pausar. Es un atajo: con teclado todo se hace desde las carátulas y
+ *   el video, por eso el tocadiscos se oculta a los lectores de pantalla.
  */
 export default function SongVinyl() {
+  const sceneRef = useRef<HTMLDivElement>(null);
   const discRef = useRef<HTMLDivElement>(null);
-  const drag = useRef<{ startAngle: number; startRotation: number; moved: boolean } | null>(null);
-  /** Evita que soltar un arrastre encima de un nombre cuente como clic. */
-  const justDragged = useRef(false);
+  const drag = useRef<Drag | null>(null);
+  const focusVideo = useRef(false);
+  const [active, setActive] = useState(0);
+  /** Canción por la que va pasando el giro; se pone solo al soltar. */
+  const [preview, setPreview] = useState<number | null>(null);
   const [rotation, setRotation] = useState(0);
-  const [dragging, setDragging] = useState(false);
-  const active = indexFor(rotation);
-  const track = SONG_TRACKS[active];
+  /** Cambia con cada disco nuevo, para animar cómo se pone. */
+  const [swap, setSwap] = useState(0);
 
-  /** Gira por el camino más corto hasta dejar la canción `i` bajo la aguja. */
-  const goTo = useCallback((i: number) => {
-    setRotation((r) => r + shortest(-i * STEP - r));
+  const onProgress = useCallback((progress: number) => {
+    sceneRef.current?.style.setProperty("--arm", `${ARM_START + (ARM_END - ARM_START) * progress}deg`);
   }, []);
+  const { frameRef, status, load, toggle, onFrameLoad } = useYouTubePlayback(onProgress);
 
-  const step = useCallback(
-    (dir: 1 | -1) => setRotation((r) => Math.round(r / STEP) * STEP - dir * STEP),
-    [],
-  );
+  const loaded = status !== "idle";
+  const needleDown = status === "playing" || status === "paused";
+  const shown = preview ?? active;
+  const track = SONG_TRACKS[shown];
+
+  /** Cambia de canción; si ya había una sonando, la nueva sigue sonando. */
+  const choose = (i: number) => {
+    if (i === active) return;
+    setActive(i);
+    load(status === "playing");
+  };
+
+  const pickSleeve = (i: number) => {
+    if (i === active) return;
+    setSwap((n) => n + 1);
+    setRotation(0);
+    choose(i);
+  };
 
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!discRef.current || event.button !== 0) return;
-    drag.current = { startAngle: pointerAngle(event, discRef.current), startRotation: rotation, moved: false };
+    drag.current = { last: pointerAngle(event, discRef.current), turned: 0, from: rotation, moved: false };
+    discRef.current.setPointerCapture(event.pointerId);
   };
 
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || !discRef.current) return;
-    const delta = shortest(pointerAngle(event, discRef.current) - d.startAngle);
-    if (!d.moved && Math.abs(delta) < DRAG_THRESHOLD) return;
-    if (!d.moved) {
-      d.moved = true;
-      setDragging(true);
-      discRef.current.setPointerCapture(event.pointerId);
-    }
-    setRotation(d.startRotation + delta);
+    const angle = pointerAngle(event, discRef.current);
+    d.turned += shortest(angle - d.last);
+    d.last = angle;
+    if (!d.moved && Math.abs(d.turned) < DRAG_THRESHOLD) return;
+    d.moved = true;
+    setRotation(d.from + d.turned);
+    setPreview(wrap(active + Math.round(d.turned / STEP)));
   };
 
-  const endDrag = () => {
+  /** `commit` es falso si el navegador cancela el gesto (p. ej. para bajar la página). */
+  const endDrag = (commit: boolean) => {
     const d = drag.current;
     drag.current = null;
-    if (d?.moved) {
-      justDragged.current = true;
-      setTimeout(() => {
-        justDragged.current = false;
-      }, 0);
-      setDragging(false);
-      setRotation((r) => Math.round(r / STEP) * STEP);
-    }
+    setPreview(null);
+    if (!d || !commit) return;
+    if (d.moved) choose(wrap(active + Math.round(d.turned / STEP)));
+    else if (loaded) toggle();
+    else load(true);
   };
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    if (event.key === "ArrowRight" || event.key === "ArrowDown") {
-      event.preventDefault();
-      step(1);
-    } else if (event.key === "ArrowLeft" || event.key === "ArrowUp") {
-      event.preventDefault();
-      step(-1);
-    }
-  };
-
-  // Si se suelta el puntero fuera de la ventana, termina el arrastre igual.
-  useEffect(() => {
-    const cancel = () => endDrag();
-    window.addEventListener("blur", cancel);
-    return () => window.removeEventListener("blur", cancel);
-  });
 
   return (
-    <div className="flex w-full flex-col items-center gap-8">
+    <div className="grid gap-x-8 gap-y-7 [grid-template-areas:'video'_'info'_'list'_'disc'] md:grid-cols-2 md:items-center md:[grid-template-areas:'video_info'_'list_list'_'disc_disc'] lg:grid-cols-[18rem_28rem_minmax(0,1fr)] lg:[grid-template-areas:'disc_video_info'_'list_list_list']">
       <style>{
         "@keyframes vinyl-spin{to{transform:rotate(360deg)}}" +
-        "@keyframes vinyl-in{from{opacity:0;transform:translateY(12px) scale(.98)}to{opacity:1;transform:none}}"
+        "@keyframes vinyl-drop{from{transform:translateY(70%) rotate(-50deg)}to{transform:none}}"
       }</style>
 
-      {/* Canción seleccionada, en grande. */}
-      <div
-        key={track.youtubeId}
-        className="grid w-full max-w-5xl items-center gap-6 text-left motion-safe:animate-[vinyl-in_.5s_ease-out] lg:grid-cols-[1.6fr_1fr]"
-      >
-        <div className="aspect-video w-full overflow-hidden rounded-[1.75rem] shadow-2xl ring-1 ring-text-inverse/15">
+      {/* Carátula o, después de poner el disco, el video. */}
+      <div className="relative aspect-video bg-[#fdf5e4] p-1.5 [grid-area:video]">
+        {loaded ? (
           <iframe
-            src={`https://www.youtube-nocookie.com/embed/${track.youtubeId}?rel=0`}
-            title={`${track.title}, de ${track.artist}`}
-            loading="lazy"
+            key={SONG_TRACKS[active].youtubeId}
+            ref={frameRef}
+            src={`${YOUTUBE_ORIGIN}/embed/${SONG_TRACKS[active].youtubeId}?autoplay=1&playsinline=1&rel=0&enablejsapi=1&origin=${encodeURIComponent(window.location.origin)}`}
+            title={`${SONG_TRACKS[active].title}, de ${SONG_TRACKS[active].artist}`}
+            onLoad={() => {
+              onFrameLoad();
+              if (focusVideo.current) frameRef.current?.focus({ preventScroll: true });
+              focusVideo.current = false;
+            }}
             allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
             referrerPolicy="strict-origin-when-cross-origin"
             allowFullScreen
-            className="size-full border-0"
+            className="size-full border-0 bg-[#01222f]"
           />
-        </div>
-        <div className="flex flex-col gap-3" aria-live="polite">
-          <p className="text-xs font-bold uppercase tracking-[0.18em]" style={{ color: track.color }}>
-            Canción {active + 1} de {COUNT}
-          </p>
-          <h3 className={`${kalam.className} text-3xl font-bold leading-tight md:text-4xl`}>{track.title}</h3>
-          <p className="font-semibold text-text-inverse/85">{track.artist}</p>
-          <p className="leading-relaxed text-text-inverse/85">{track.description}</p>
-        </div>
-      </div>
-
-      {/* Controles. */}
-      <div className="flex items-center gap-4">
-        <button
-          type="button"
-          onClick={() => step(-1)}
-          aria-label="Canción anterior"
-          className="flex size-11 items-center justify-center rounded-full bg-text-inverse/10 ring-1 ring-text-inverse/25 transition-colors hover:bg-text-inverse/20"
-        >
-          <ChevronLeftIcon className="size-5" aria-hidden />
-        </button>
-        <p className="text-sm text-text-inverse/80">Gira el disco para cambiar de canción</p>
-        <button
-          type="button"
-          onClick={() => step(1)}
-          aria-label="Canción siguiente"
-          className="flex size-11 items-center justify-center rounded-full bg-text-inverse/10 ring-1 ring-text-inverse/25 transition-colors hover:bg-text-inverse/20"
-        >
-          <ChevronRightIcon className="size-5" aria-hidden />
-        </button>
-      </div>
-
-      {SONGS_WITHOUT_VIDEO.length > 0 && (
-        <p className="-mt-4 text-xs text-text-inverse/70">
-          También: {SONGS_WITHOUT_VIDEO.map((s) => `${s.title} · ${s.artist}`).join(", ")}
-        </p>
-      )}
-
-      {/* Mitad superior del disco, asomando desde abajo. */}
-      <div className="relative -mb-px w-[min(92vw,44rem)]" style={{ height: "calc(min(92vw, 44rem) / 2)" }}>
-        {/* Aguja: marca la canción que suena. */}
-        <span
-          aria-hidden
-          className="absolute left-1/2 top-0 z-20 h-8 w-1.5 -translate-x-1/2 -translate-y-3 rounded-full shadow-lg"
-          style={{ backgroundColor: track.color }}
-        />
-        <div className="absolute inset-x-0 top-0 overflow-hidden" style={{ height: "100%" }}>
-          <div
-            ref={discRef}
-            role="group"
-            aria-roledescription="disco de vinilo"
-            aria-label={`Disco de canciones. Suena: ${track.title}. Usa las flechas para girarlo.`}
-            tabIndex={0}
-            onKeyDown={onKeyDown}
-            onPointerDown={onPointerDown}
-            onPointerMove={onPointerMove}
-            onPointerUp={endDrag}
-            onPointerCancel={endDrag}
-            className={`relative aspect-square w-full touch-none select-none rounded-full outline-none focus-visible:ring-4 focus-visible:ring-accent-yellow ${
-              dragging ? "cursor-grabbing" : "cursor-grab"
-            }`}
-            style={{
-              transform: `rotate(${rotation}deg)`,
-              transition: dragging ? "none" : "transform 0.7s cubic-bezier(0.22, 1, 0.36, 1)",
+        ) : (
+          <button
+            type="button"
+            onClick={() => {
+              focusVideo.current = true;
+              load(true);
             }}
+            className={`group/play relative block size-full cursor-pointer overflow-hidden ${FOCUS}`}
           >
-            {/* Surcos del vinilo y brillo. */}
-            <div
-              aria-hidden
-              className="absolute inset-0 rounded-full shadow-[0_-20px_60px_rgba(0,0,0,0.45)]"
-              style={{
-                background:
-                  "repeating-radial-gradient(circle at center, #111 0 2px, #1b1b1b 2px 4px), #111",
-              }}
-            />
-            <div
-              aria-hidden
-              className="absolute inset-0 rounded-full opacity-60 motion-safe:animate-[vinyl-spin_6s_linear_infinite]"
-              style={{
-                background:
-                  "conic-gradient(from 0deg, transparent 0deg, rgba(255,255,255,0.14) 25deg, transparent 60deg, transparent 180deg, rgba(255,255,255,0.1) 205deg, transparent 240deg)",
-              }}
-            />
+            <Image src={track.cover} alt="" fill unoptimized className="object-cover" />
+            <span
+              className={`${youngSerif.className} absolute bottom-3 left-3 inline-flex min-h-11 items-center gap-2 bg-[#fdf5e4] px-4 text-lg text-primary transition-colors group-hover/play:bg-accent-yellow`}
+            >
+              <PlayIcon className="size-5" aria-hidden />
+              {SONG_PLAYER_COPY.play}
+              <span className="sr-only">: {track.title}</span>
+            </span>
+          </button>
+        )}
+      </div>
 
-            {/* Nombres de las canciones alrededor del disco. */}
-            {SONG_TRACKS.map((song, i) => (
-              <div
-                key={song.youtubeId}
-                className="pointer-events-none absolute inset-0"
-                style={{ transform: `rotate(${i * STEP}deg)` }}
-              >
+      {/* Datos de la canción. */}
+      <div aria-live="polite" className="[grid-area:info]">
+        <p className="font-semibold text-accent-yellow">{SONG_PLAYER_COPY.counter(shown + 1, COUNT)}</p>
+        <h3 className={`${youngSerif.className} mt-1.5 text-balance text-2xl leading-tight md:text-[1.75rem]`}>{track.title}</h3>
+        <p className="mt-1 font-semibold">{track.artist}</p>
+        <p className="mt-2 max-w-[46ch] text-pretty leading-relaxed text-text-inverse/90">{track.description}</p>
+      </div>
+
+      {/* Carátulas: en celular se deslizan de lado. El disco de la elegida ya está puesto. */}
+      <div className="min-w-0 [grid-area:list]">
+        <ul
+          aria-label={SONG_PLAYER_COPY.listLabel}
+          className="-mx-6 flex snap-x scroll-px-6 gap-4 overflow-x-auto px-6 pb-2 pt-7 [scrollbar-width:none] md:mx-0 md:grid md:grid-cols-7 md:overflow-visible md:px-0"
+        >
+          {SONG_TRACKS.map((song, i) => {
+            const selected = i === shown;
+            return (
+              <li key={song.youtubeId} className="w-[6.75rem] shrink-0 snap-start md:w-auto">
                 <button
                   type="button"
-                  tabIndex={-1}
-                  onClick={() => {
-                    if (!justDragged.current) goTo(i);
-                  }}
-                  className={`pointer-events-auto absolute left-1/2 top-[6%] max-w-[30%] -translate-x-1/2 truncate rounded-full px-3 py-1 text-[11px] font-bold transition-colors md:text-xs ${
-                    i === active ? "text-primary" : "bg-white/10 text-white/80 hover:bg-white/20"
-                  }`}
-                  style={i === active ? { backgroundColor: song.color } : undefined}
-                  aria-label={`Escuchar ${song.title}`}
+                  onClick={() => pickSleeve(i)}
+                  aria-current={i === active ? "true" : undefined}
+                  className={`group/sleeve flex w-full cursor-pointer flex-col gap-2 rounded-sm text-left ${FOCUS}`}
                 >
-                  {song.title}
+                  <span
+                    className={`relative block aspect-square w-full transition-transform duration-300 motion-reduce:transition-none ${
+                      selected ? "-rotate-3" : ""
+                    }`}
+                  >
+                    <span
+                      aria-hidden
+                      className={`absolute inset-x-[5%] top-[5%] aspect-square rounded-full border-2 border-[#bcd4dc]/60 bg-[#01222f] transition-transform duration-300 ease-out motion-reduce:transition-none ${
+                        selected
+                          ? "opacity-0"
+                          : "group-hover/sleeve:-translate-y-[22%] group-focus-visible/sleeve:-translate-y-[22%]"
+                      }`}
+                    />
+                    <span
+                      className={`absolute inset-0 overflow-hidden border-[3px] ${
+                        selected ? "border-accent-yellow" : "border-[#fdf5e4]"
+                      }`}
+                    >
+                      <Image src={song.cover} alt="" fill sizes="140px" className="object-cover" />
+                    </span>
+                  </span>
+                  <span className={`text-sm font-semibold leading-tight ${selected ? "text-accent-yellow" : ""}`}>
+                    {song.title}
+                  </span>
                 </button>
-              </div>
-            ))}
+              </li>
+            );
+          })}
+        </ul>
+        <p className="mt-4 text-base text-text-inverse/85">{SONG_PLAYER_COPY.hint}</p>
+      </div>
 
-            {/* Etiqueta central. */}
-            <div
-              aria-hidden
-              className="absolute left-1/2 top-1/2 flex size-[34%] items-center justify-center rounded-full text-center shadow-inner transition-colors duration-500"
-              style={{ backgroundColor: track.color, transform: `translate(-50%, -50%) rotate(${-rotation}deg)` }}
-            >
-              <span className={`${kalam.className} px-4 text-sm font-bold leading-tight text-primary md:text-lg`}>
-                {track.title}
-              </span>
-              <span className="absolute size-3 rounded-full bg-primary" />
+      {/* Tocadiscos: lienzo de 760 × 720. */}
+      <div
+        ref={sceneRef}
+        aria-hidden
+        className="relative mx-auto aspect-[760/720] w-full max-w-[22rem] select-none [grid-area:disc]"
+      >
+        <Image src="/home/disco/tocadiscos.svg" alt="" fill sizes="352px" draggable={false} />
+
+        <div
+          ref={discRef}
+          onPointerDown={onPointerDown}
+          onPointerMove={onPointerMove}
+          onPointerUp={() => endDrag(true)}
+          onPointerCancel={() => endDrag(false)}
+          className="absolute left-[6.58%] top-[10%] aspect-square w-[78.95%] cursor-grab touch-pan-y rounded-full active:cursor-grabbing"
+        >
+          <div key={swap} className={`size-full ${swap > 0 ? "motion-safe:animate-[vinyl-drop_.6s_cubic-bezier(.22,1,.36,1)]" : ""}`}>
+            <div className="size-full" style={{ transform: `rotate(${rotation}deg)` }}>
+              <div
+                className="relative size-full motion-safe:animate-[vinyl-spin_4s_linear_infinite]"
+                style={{ animationPlayState: status === "playing" && preview === null ? "running" : "paused" }}
+              >
+                <Image src="/home/disco/disco.svg" alt="" fill sizes="280px" draggable={false} />
+                <DiscLabel color={track.color} />
+              </div>
             </div>
           </div>
         </div>
+
+        <div
+          className="pointer-events-none absolute inset-0 origin-[90.79%_12.5%] transition-transform duration-700 ease-in-out motion-reduce:transition-none"
+          style={{ transform: needleDown ? `rotate(var(--arm, ${ARM_START}deg))` : "rotate(0deg)" } as CSSProperties}
+        >
+          <Image src="/home/disco/brazo.svg" alt="" fill sizes="352px" draggable={false} />
+        </div>
       </div>
     </div>
+  );
+}
+
+/** Etiqueta del centro, del color de la canción, con el nombre dando la vuelta. */
+function DiscLabel({ color }: { color: string }) {
+  return (
+    <svg viewBox="0 0 200 200" className="absolute left-[32.5%] top-[32.5%] size-[35%]">
+      <circle cx="100" cy="100" r="98" fill={color} className="transition-[fill] duration-300" />
+      <g fill="none" stroke="#01222f">
+        <circle cx="100" cy="100" r="97" strokeWidth="3" />
+        <circle cx="100.600" cy="99.500" r="56" strokeWidth="1.800" />
+      </g>
+      <path id="vinyl-label-ring" d="M100 170A70 70 0 1 1 100.100 170" fill="none" />
+      <text fill="#01222f" className={youngSerif.className} fontSize="17">
+        <textPath href="#vinyl-label-ring" textLength="432" lengthAdjust="spacing">
+          {SONG_PLAYER_COPY.discLabel}
+        </textPath>
+      </text>
+      <circle cx="100" cy="100" r="9" fill="#fdf5e4" stroke="#01222f" strokeWidth="3" />
+    </svg>
   );
 }
