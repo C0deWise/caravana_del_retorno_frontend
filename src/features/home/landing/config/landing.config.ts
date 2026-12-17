@@ -111,16 +111,28 @@ export const COLONIES_COPY = {
 /* ───────────── Canción (final de la página) ───────────── */
 
 /**
- * Canción de un florenciano sobre el regreso (aportada por el equipo).
- * Solo se guarda el ID de YouTube; no se asumen título, autor ni fecha.
+ * Canción principal: "Regresar a mi pueblo", de Vladimir Meneses (florenciano).
  * URL original: https://youtu.be/DfjcxOFzw24
  */
 export const SONG_VIDEO = {
   youtubeId: "DfjcxOFzw24",
   eyebrow: "Somos Pueblo",
   phrase: "Florencianos que nos transmiten la vuelta a casa.",
-  iframeTitle: "Canción de un florenciano sobre el regreso",
+  iframeTitle: "Regresar a mi pueblo, de Vladimir Meneses",
 };
+
+/** Otras canciones que hablan del regreso al pueblo (lista de la organización). */
+export const MORE_SONGS_TITLE = "Más canciones del regreso";
+
+export const MORE_SONGS: readonly { title: string; artist: string }[] = [
+  { title: "El retorno soy yo", artist: "Vladimir Meneses" },
+  { title: "Pa' mi pueblo", artist: "Fierro Duro" },
+  { title: "Pueblito viejo", artist: "Garzón y Collazos" },
+  { title: "Mi pueblo natal", artist: "Grupo Niche" },
+  { title: "El regreso", artist: "Efraín Orozco" },
+  { title: "Te invito", artist: "Herencia de Timbiquí" },
+  { title: "Te vengo a canta'", artist: "Grupo Bahía" },
+];
 
 /* ───────────── Próximo Retorno ───────────── */
 

@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { ArrowRightIcon } from "@heroicons/react/24/solid";
 import { kalam } from "../config/fonts.config";
-import { JOIN_COPY, SONG_VIDEO } from "../config/landing.config";
+import { JOIN_COPY, MORE_SONGS, MORE_SONGS_TITLE, SONG_VIDEO } from "../config/landing.config";
 import { CURVED_TOP, SECTION_TOP, UNDER_CURVE } from "../config/sections.config";
 import WaveEdge from "./WaveEdge";
 
@@ -12,8 +12,8 @@ import WaveEdge from "./WaveEdge";
 const OPTION_STYLE = ["bg-accent-red", "bg-secondary", "bg-accent-green"];
 
 /**
- * La canción del regreso (YouTube en modo privacidad, carga diferida), sobre
- * azul a todo el ancho. Va al final de la página, antes de una franja blanca
+ * La canción del regreso (YouTube en modo privacidad, carga diferida) y una
+ * lista de otras canciones sobre volver al pueblo, sobre azul a todo el ancho. Va al final de la página, antes de una franja blanca
  * (`FooterGap`) que separa su azul del azul del footer.
  */
 export function SongSection() {
@@ -37,6 +37,17 @@ export function SongSection() {
             allowFullScreen
             className="size-full border-0"
           />
+        </div>
+        <div className="flex w-full flex-col items-center gap-3">
+          <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-accent-yellow">{MORE_SONGS_TITLE}</h3>
+          <ul className="flex flex-wrap justify-center gap-2">
+            {MORE_SONGS.map((song) => (
+              <li key={song.title} className="rounded-full bg-text-inverse/10 px-4 py-1.5 text-sm ring-1 ring-text-inverse/20">
+                <span className="font-semibold">{song.title}</span>
+                <span className="text-text-inverse/80"> · {song.artist}</span>
+              </li>
+            ))}
+          </ul>
         </div>
       </div>
     </section>
