@@ -15,8 +15,8 @@ import RibbonLink from "./RibbonLink";
  * la mesa al cargar (ver `HeroMemories`).
  *
  * El fondo es una estampa de la misma mano que el resto de la página: las lomas
- * del pueblo (`public/home/portada.svg`) y los rayos tallados (`rayos.svg`),
- * centrados en el logo para que siempre lo rodeen.
+ * del pueblo (`public/home/portada.svg`) y, detrás, los rayos tallados
+ * (`rayos.svg`), centrados en el logo para que siempre lo rodeen.
  *
  * Detalles:
  * - El logo, el lema y los botones se ven desde el primer instante.
@@ -33,8 +33,10 @@ export default function LandingHero() {
     <section
       id="inicio"
       aria-labelledby="hero-title"
-      className="relative isolate overflow-hidden bg-[#fdf5e4] bg-[url(/home/portada.svg)] bg-cover bg-bottom"
+      className="relative isolate overflow-hidden bg-[#fdf5e4]"
     >
+      {/* Capas del fondo: los rayos (en el logo, -z-10) quedan detrás de las lomas, y las lomas detrás de las fotos. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0 -z-[5] bg-[url(/home/portada.svg)] bg-cover bg-bottom" />
       {/* El contenido no tapa las fotos al cursor: solo sus botones lo reciben. */}
       <div className="pointer-events-none flex min-h-[calc(100svh-32px)] md:min-h-[calc(100svh-48px)] lg:min-h-[calc(100svh-64px)] xl:min-h-[calc(100svh-72px)] items-end pb-[clamp(1.5rem,(100svh-42rem)/2,8rem)] pt-16 md:items-center md:py-10">
         <div className="relative w-full wide:static">
@@ -44,7 +46,7 @@ export default function LandingHero() {
               Caravana del Retorno a Florencia 2028
             </h1>
             <div className="relative w-[min(76vw,20rem)] wide:w-[min(37vw,36rem,100svh-17rem)]">
-              {/* Los rayos salen del logo: van centrados en él y detrás de las fotos. */}
+              {/* Los rayos salen del logo: van centrados en él, detrás de las lomas y de las fotos. */}
               <span
                 aria-hidden
                 className="pointer-events-none absolute left-1/2 top-1/2 -z-10 aspect-square w-[500%] -translate-x-1/2 -translate-y-1/2 bg-[url(/home/rayos.svg)] bg-contain bg-no-repeat"
