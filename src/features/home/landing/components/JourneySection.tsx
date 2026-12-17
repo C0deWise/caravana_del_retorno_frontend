@@ -2,7 +2,7 @@
 
 import type { CSSProperties } from "react";
 import Image from "next/image";
-import { youngSerif } from "../config/fonts.config";
+import { SECTION_TITLE, youngSerif } from "../config/fonts.config";
 import { CHIVA_BOARD, JOURNEY_COPY, JOURNEY_STEPS } from "../config/landing.config";
 import { useCaravanRoad } from "../hooks/useCaravanRoad";
 import { Campero, Chiva, ChivaSide, Moto } from "./journey/CaravanVehicles";
@@ -18,15 +18,27 @@ const VEHICLE = "absolute left-0 top-0 will-change-transform";
 const JOINING =
   "origin-bottom scale-0 transition-transform duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group-data-[joined]/scene:scale-100";
 
-const STEP_TITLE = `${youngSerif.className} text-balance text-[calc(clamp(1.75rem,3vw,2.625rem)*var(--font-scale))] leading-[1.05] tracking-[-0.015em]`;
+const STEP_TITLE = `${youngSerif.className} text-balance text-[calc(clamp(1.5rem,2.2vw,2rem)*var(--font-scale))] leading-[1.05] tracking-[-0.015em]`;
+/**
+ * Título y texto de las dos primeras. En pantallas anchas el letrero y el título
+ * van en un solo renglón, para que el dibujo y el texto de ambas quepan juntos
+ * en la pantalla, al 100 %.
+ */
+const PAIR_HEAD = "mt-4 flex flex-wrap items-center gap-x-3 gap-y-3 lg:mt-0";
+const PAIR_SIGN = "lg:px-[1.6em]! lg:text-base!";
+const PAIR_TITLE = `${youngSerif.className} text-balance text-[calc(1.5rem*var(--font-scale))] leading-[1.05] tracking-[-0.015em] lg:text-[calc(1.55rem*var(--font-scale))]`;
+const PAIR_TEXT = "mt-3 max-w-[46ch] text-pretty text-base text-text leading-relaxed lg:mt-2.5 lg:max-w-none lg:leading-normal";
 const STEP_TEXT = "mt-3 max-w-[46ch] text-pretty text-base text-text leading-relaxed";
 /** Contenido de una parada: en celular deja libre el carril de la carretera. */
 const STOP = "group/stop mx-auto w-full max-w-6xl pl-[5.25rem] pr-5 sm:pl-32 sm:pr-8";
 /** Las dos primeras van lado a lado en pantallas anchas, alineadas con el resto de la página. */
 const ROW_EDGE = "max(2.5rem, 50vw - 33.5rem)";
-/** Estampa y vía de la fila: la estampa se apoya sobre la carretera que pasa debajo. */
-const ROW_PRINT = "lg:flex lg:aspect-[92/60] lg:items-end";
-const ROW_LANE = "hidden lg:block lg:h-36";
+/**
+ * Estampa y vía de la fila: la estampa se apoya sobre la carretera que pasa debajo.
+ * Su alto es lo que sobra de la pantalla (31rem: header, título, vía, texto y franja).
+ */
+const ROW_PRINT = "lg:flex lg:aspect-[92/60] lg:h-[clamp(11rem,100svh-31rem,20.5rem)] lg:max-w-full lg:items-end";
+const ROW_LANE = "hidden lg:block lg:h-26";
 
 /**
  * "Así es el Retorno" (ancla `#el-retorno`): la carretera a casa, en estampas
@@ -76,63 +88,65 @@ export default function JourneySection() {
           )}
           <div className={geometry ? "" : "invisible"}>
             <div data-vehicle="2" className={VEHICLE}>
-              <div className="w-7 -translate-x-1/2 -translate-y-full lg:w-10">
+              <div className="w-7 -translate-x-1/2 -translate-y-full lg:w-9">
                 <div className={`${JOINING} delay-200`}>
                   <Moto />
                 </div>
               </div>
             </div>
             <div data-vehicle="1" className={VEHICLE}>
-              <div className="w-11 -translate-x-1/2 -translate-y-full lg:w-[4rem]">
+              <div className="w-11 -translate-x-1/2 -translate-y-full lg:w-14">
                 <div className={JOINING}>
                   <Campero />
                 </div>
               </div>
             </div>
             <div data-vehicle="0" className={VEHICLE}>
-              <div className="w-[4.9rem] -translate-x-1/2 -translate-y-[85%] transition-opacity duration-200 group-data-[side]/scene:opacity-0 lg:w-[7.4rem]">
+              <div className="w-[4.9rem] -translate-x-1/2 -translate-y-[85%] transition-opacity duration-200 group-data-[side]/scene:opacity-0 lg:w-[6.4rem]">
                 <Chiva going={CHIVA_BOARD.going} leaving={CHIVA_BOARD.leaving} />
               </div>
               {/* De lado, en el tramo horizontal. */}
-              <div className="absolute left-0 top-3 w-[12rem] -translate-x-1/2 -translate-y-full opacity-0 transition-opacity duration-200 group-data-[side]/scene:opacity-100">
+              <div className="absolute left-0 top-3 w-36 -translate-x-1/2 -translate-y-full opacity-0 transition-opacity duration-200 group-data-[side]/scene:opacity-100">
                 <ChivaSide />
               </div>
             </div>
           </div>
         </div>
 
-        <div className={`${STOP} relative pb-10 pt-10 lg:flex lg:items-end lg:gap-12 lg:px-10 lg:pb-8 lg:pt-12`}>
+        <div className={`${STOP} relative pb-8 pt-10 lg:flex lg:items-end lg:gap-8 lg:px-10 lg:pb-4 lg:pt-7`}>
           <h2
             id="el-retorno-title"
-            className={`${youngSerif.className} max-w-[9ch] text-balance text-[calc(clamp(2.5rem,4.6vw,4rem)*var(--font-scale))] leading-[0.98] tracking-[-0.02em] lg:max-w-none lg:shrink-0`}
+            className={`${youngSerif.className} ${SECTION_TITLE} text-balance lg:max-w-none lg:shrink-0`}
           >
             {JOURNEY_COPY.title}
           </h2>
-          <p className="mt-5 max-w-[30ch] text-lg text-text md:text-xl lg:mt-0 lg:pb-1">{JOURNEY_COPY.intro}</p>
+          <p className="mt-3 max-w-[30ch] text-base text-text md:text-lg lg:mt-0 lg:max-w-none lg:pb-0.5">{JOURNEY_COPY.intro}</p>
         </div>
 
         <ol className="relative lg:grid lg:grid-cols-2">
           {/* 1. En cada ciudad */}
           <li
             data-road="0.84"
-            className={`${STOP} relative lg:m-0 lg:max-w-none lg:pb-72 lg:pl-[var(--edge)] lg:pr-[calc(max(7rem,var(--edge))+2rem-var(--edge))]`}
+            className={`${STOP} relative lg:m-0 lg:max-w-none lg:pb-64 lg:pl-[var(--edge)] lg:pr-[calc(max(7rem,var(--edge))+2rem-var(--edge))]`}
             style={{ "--edge": ROW_EDGE } as CSSProperties}
           >
             {/* La cordillera, detrás de la carretera y a todo el ancho. */}
             <div
               aria-hidden
-              className="absolute bottom-0 left-0 -z-10 hidden h-[17rem] w-screen bg-[url(/home/pilares/montanas.svg)] bg-cover bg-top bg-no-repeat lg:block"
+              className="absolute bottom-0 left-0 -z-10 hidden h-[15rem] w-screen bg-[url(/home/pilares/montanas.svg)] bg-cover bg-top bg-no-repeat lg:block"
             />
-            <div className="max-w-[30rem] lg:max-w-[min(35rem,78svh)]">
+            <div className="max-w-[30rem] lg:max-w-[35rem]">
               <div className={ROW_PRINT}>
                 <Scene name="preparan" width={920} height={560} />
               </div>
               <div data-row aria-hidden className={ROW_LANE} />
-              <RoadSign tone="orange" className="mt-4 lg:mt-0">
-                {prepare.when}
-              </RoadSign>
-              <h3 className={`${STEP_TITLE} mt-5 lg:mt-4`}>{prepare.title}</h3>
-              <p className={STEP_TEXT}>{prepare.text}</p>
+              <div className={PAIR_HEAD}>
+                <RoadSign tone="orange" className={PAIR_SIGN}>
+                  {prepare.when}
+                </RoadSign>
+                <h3 className={PAIR_TITLE}>{prepare.title}</h3>
+              </div>
+              <p className={PAIR_TEXT}>{prepare.text}</p>
             </div>
           </li>
 
@@ -140,23 +154,25 @@ export default function JourneySection() {
           <li
             data-road="0.15"
             data-joins
-            className={`${STOP} relative mt-20 pb-44 lg:m-0 lg:max-w-none lg:pb-72 lg:pl-8 lg:pr-[max(7rem,var(--edge))]`}
+            className={`${STOP} relative mt-16 pb-44 lg:m-0 lg:max-w-none lg:pb-64 lg:pl-8 lg:pr-[max(7rem,var(--edge))]`}
             style={{ "--edge": ROW_EDGE } as CSSProperties}
           >
             <div
               aria-hidden
               className="absolute bottom-0 left-1/2 -z-10 h-[16rem] w-screen -translate-x-1/2 bg-[url(/home/pilares/montanas.svg)] bg-cover bg-top bg-no-repeat lg:hidden"
             />
-            <div className="max-w-[30rem] lg:max-w-[min(35rem,78svh)]">
+            <div className="max-w-[30rem] lg:max-w-[35rem]">
               <div className={ROW_PRINT}>
                 <Scene name="popayan" width={920} height={600} />
               </div>
               <div aria-hidden className={ROW_LANE} />
-              <RoadSign tone="green" className="mt-2 lg:mt-0">
-                {departure.when}
-              </RoadSign>
-              <h3 className={`${STEP_TITLE} mt-5 lg:mt-4`}>{departure.title}</h3>
-              <p className={STEP_TEXT}>{departure.text}</p>
+              <div className={PAIR_HEAD}>
+                <RoadSign tone="green" className={PAIR_SIGN}>
+                  {departure.when}
+                </RoadSign>
+                <h3 className={PAIR_TITLE}>{departure.title}</h3>
+              </div>
+              <p className={PAIR_TEXT}>{departure.text}</p>
             </div>
           </li>
 
@@ -216,7 +232,7 @@ function Scene({ name, width, height }: { name: string; width: number; height: n
 /** La vía: borde, asfalto y línea central. Sin `lit` es un boceto; `lit` es lo ya recorrido, en tinta. */
 function Road({ d, width, height, lit = false }: { d: string; width: number; height: number; lit?: boolean }) {
   const wide = width >= 1024;
-  const size = wide ? 54 : 36;
+  const size = wide ? 46 : 36;
   return (
     <svg width={width} height={height} viewBox={`0 0 ${width} ${height}`} fill="none" className="absolute left-0 top-0">
       <path d={d} stroke={lit ? "#fdf5e4" : "#f3d9a4"} strokeWidth={size + (wide ? 6 : 4.5)} />

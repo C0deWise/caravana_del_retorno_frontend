@@ -27,7 +27,7 @@ function Band({ paused, onToggle, hidden = false }: { paused: boolean; onToggle:
             {TICKER_LABELS.map((title, i) => (
               <p
                 key={title}
-                className={`${montserrat.className} flex items-center gap-5 whitespace-nowrap text-sm font-bold uppercase text-text-inverse md:text-lg`}
+                className={`${montserrat.className} flex items-center gap-5 whitespace-nowrap text-sm font-bold uppercase text-text-inverse md:text-base`}
               >
                 {title}
                 <span aria-hidden className={STAR_COLORS[i % STAR_COLORS.length]}>✦</span>

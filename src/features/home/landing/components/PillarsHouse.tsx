@@ -4,7 +4,7 @@ import { useState, type CSSProperties } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { ArrowDownIcon, ArrowRightIcon } from "@heroicons/react/24/solid";
-import { youngSerif } from "../config/fonts.config";
+import { SECTION_TITLE, youngSerif } from "../config/fonts.config";
 import { PILLARS, PILLARS_HINT, PILLARS_TITLE } from "../config/landing.config";
 import { glideTo } from "../utils/glideTo";
 import Dove from "./Dove";
@@ -68,15 +68,15 @@ export default function PillarsHouse() {
       <div className="grid gap-3 px-1 md:grid-cols-[auto_minmax(0,1fr)] md:gap-14 md:px-6">
         <h2
           id="pilares-title"
-          className={`${youngSerif.className} text-[calc(clamp(2rem,3.6vw,3.25rem)*var(--font-scale))] leading-[1.05] tracking-[-0.015em] text-primary md:max-w-[7ch]`}
+          className={`${youngSerif.className} ${SECTION_TITLE} text-primary md:max-w-[7ch]`}
         >
           {PILLARS_TITLE}
         </h2>
         <div aria-live="polite" className="grid md:pt-1.5">
-          <p className={`${textState(open === null)} text-lg text-text md:text-xl`}>{PILLARS_HINT}</p>
+          <p className={`${textState(open === null)} text-base text-text md:text-lg`}>{PILLARS_HINT}</p>
           {PILLARS.map((pillar, i) => (
             <div key={pillar.title} id={`pilar-${i}`} className={textState(open === i)}>
-              <p className="max-w-[62ch] text-pretty text-base leading-normal text-text md:text-lg md:leading-normal">
+              <p className="max-w-[62ch] text-pretty text-base leading-normal text-text">
                 <strong className="text-primary">{pillar.title}.</strong> {pillar.description}
               </p>
               <PillarLink href={pillar.href} label={pillar.action} />
@@ -183,7 +183,7 @@ function PillarLink({ href, label }: { href: string; label: string }) {
   const inPage = href.startsWith("#");
   const Icon = inPage ? ArrowDownIcon : ArrowRightIcon;
   const className =
-    "group/link inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-sm text-lg font-semibold text-primary focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary";
+    "group/link inline-flex min-h-11 w-fit shrink-0 items-center gap-2 rounded-sm text-base font-semibold text-primary focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary";
   const content = (
     <>
       <span className="underline decoration-secondary decoration-2 underline-offset-[6px]">{label}</span>

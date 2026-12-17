@@ -7,6 +7,18 @@ export const PAPER: CSSProperties = {
   boxShadow: "inset 0 0 50px rgba(160,110,40,0.16)",
 };
 
+/** Cartulina de postal vieja: grano fino, esquinas gastadas y sombra de objeto real. */
+export const CARD: CSSProperties = {
+  backgroundColor: "#f5eedd",
+  backgroundImage: [
+    `url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .35 0 0 0 0 .3 0 0 0 0 .22 0 0 0 .22 -.04'/%3E%3C/filter%3E%3Crect width='220' height='220' filter='url(%23f)'/%3E%3C/svg%3E")`,
+    "radial-gradient(circle at 0 0,rgba(255,250,240,0.8) 0 3px,transparent 8px)",
+    "radial-gradient(circle at 100% 100%,rgba(255,250,240,0.8) 0 4px,transparent 10px)",
+    "linear-gradient(115deg,transparent 60%,rgba(120,92,50,0.1) 100%)",
+  ].join(","),
+  boxShadow: "inset 0 0 0 1px rgba(120,92,50,0.18), 0 22px 40px -18px rgba(0,10,15,0.7)",
+};
+
 /** Borde dentado de la estampilla: agujeros en cuadrícula, tapados en el centro. */
 export const PERFORATED: CSSProperties = {
   maskImage: "radial-gradient(circle at center, transparent 3px, black 3.5px), linear-gradient(black, black)",

@@ -1,5 +1,6 @@
 import Link from "next/link";
-import FlorenciaMap from "@/components/common/FlorenciaMap";
+import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/solid";
+import FlorenciaMap, { MAPS_URL } from "@/components/common/FlorenciaMap";
 import CroppedLogo, { LOGO_CROQUIS_FLORENCIA } from "@/components/common/CroppedLogo";
 import SocialIcon from "@/components/common/SocialIcon";
 import { homeNavItems } from "@/features/home/header/navbar/config/HomeNavItems";
@@ -28,7 +29,7 @@ export default function HomeFooterContent() {
           {/* Marca y redes, en el eje de la iglesia */}
           <div className="flex flex-col items-center text-center sm:col-span-2 lg:order-2 lg:col-span-1 lg:border-x-2 lg:border-dashed lg:border-text-inverse/25 lg:px-8 lg:py-2">
             <CroppedLogo logo={LOGO_CROQUIS_FLORENCIA} className="w-[190px]" />
-            <p className={`${youngSerif.className} mt-4 max-w-[22ch] text-balance text-2xl leading-[1.25]`}>
+            <p className={`${youngSerif.className} mt-4 max-w-[24ch] text-balance text-xl leading-[1.25]`}>
               Uniendo caminos y construyendo puentes hacia tus raíces.
             </p>
             <div className="mt-4 flex gap-3">
@@ -45,7 +46,7 @@ export default function HomeFooterContent() {
                 <li key={item.label}>
                   <Link
                     href={item.href}
-                    className="inline-flex min-h-11 items-center rounded-sm text-lg leading-tight decoration-secondary decoration-2 underline-offset-[6px] hover:underline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-accent-yellow"
+                    className="inline-flex min-h-11 items-center rounded-sm text-base leading-tight decoration-secondary decoration-2 underline-offset-[6px] hover:underline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-accent-yellow"
                   >
                     {item.label}
                   </Link>
@@ -57,7 +58,7 @@ export default function HomeFooterContent() {
           {/* Mapa en una sola tinta; con el cursor recobra el color, como las fotos de la portada. */}
           <div className="lg:order-3 lg:pl-12">
             <p className={HEADING}>¡Encuéntranos en el mapa!</p>
-            <div className="group relative isolate mt-4 aspect-[4/3] w-full bg-[#fdf5e4]" style={{ clipPath: PAPER_CUT }}>
+            <div className="group relative isolate mt-3 h-40 w-full sm:h-auto sm:aspect-[4/3] bg-[#fdf5e4]" style={{ clipPath: PAPER_CUT }}>
               <FlorenciaMap className="grayscale transition-[filter] duration-500 group-hover:grayscale-0" />
               {["bg-primary mix-blend-lighten", "bg-[#fdf5e4] mix-blend-multiply"].map((ink) => (
                 <span
@@ -67,6 +68,16 @@ export default function HomeFooterContent() {
                 />
               ))}
             </div>
+            {/* Al tacto el mapa no se arrastra (no atrapa el scroll): se abre en Google Maps. */}
+            <a
+              href={MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-sm text-base font-semibold underline decoration-secondary decoration-2 underline-offset-[6px] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-accent-yellow md:hidden"
+            >
+              Abrir en Google Maps
+              <ArrowTopRightOnSquareIcon className="size-4" aria-hidden />
+            </a>
           </div>
         </div>
 

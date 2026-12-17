@@ -149,7 +149,7 @@ export default function SongVinyl() {
           >
             <Image src={track.cover} alt="" fill unoptimized className="object-cover" />
             <span
-              className={`${youngSerif.className} absolute bottom-3 left-3 inline-flex min-h-11 items-center gap-2 bg-[#fdf5e4] px-4 text-lg text-primary transition-colors group-hover/play:bg-accent-yellow`}
+              className={`${youngSerif.className} absolute bottom-3 left-3 inline-flex min-h-11 items-center gap-2 bg-[#fdf5e4] px-4 text-base text-primary transition-colors group-hover/play:bg-accent-yellow`}
             >
               <PlayIcon className="size-5" aria-hidden />
               {SONG_PLAYER_COPY.play}
@@ -162,7 +162,7 @@ export default function SongVinyl() {
       {/* Datos de la canción. */}
       <div aria-live="polite" className="[grid-area:info]">
         <p className="font-semibold text-accent-yellow">{SONG_PLAYER_COPY.counter(shown + 1, COUNT)}</p>
-        <h3 className={`${youngSerif.className} mt-1.5 text-balance text-2xl leading-tight md:text-[1.75rem]`}>{track.title}</h3>
+        <h3 className={`${youngSerif.className} mt-1.5 text-balance text-xl leading-tight md:text-2xl`}>{track.title}</h3>
         <p className="mt-1 font-semibold">{track.artist}</p>
         <p className="mt-2 max-w-[46ch] text-pretty leading-relaxed text-text-inverse/90">{track.description}</p>
       </div>

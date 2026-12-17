@@ -13,7 +13,7 @@ export default function RibbonLink({ href, children, className = "" }: { href: s
   return (
     <Link
       href={href}
-      className={`group relative inline-flex min-h-14 w-fit items-center justify-center whitespace-nowrap rounded-sm px-12 text-[#01222f] focus-visible:outline-[3px] focus-visible:outline-offset-[6px] focus-visible:outline-primary ${className}`}
+      className={`group relative inline-flex min-h-12 w-fit items-center justify-center whitespace-nowrap rounded-sm px-11 text-[#01222f] focus-visible:outline-[3px] focus-visible:outline-offset-[6px] focus-visible:outline-primary ${className}`}
     >
       <span aria-hidden className={`${RIBBON} translate-y-1 bg-[#a9531a]`} />
       <span aria-hidden className={`${RIBBON} bg-secondary group-active:translate-y-[3px]`} />
@@ -30,7 +30,7 @@ export default function RibbonLink({ href, children, className = "" }: { href: s
       >
         <path vectorEffect="non-scaling-stroke" d="M15 13L22 14M16.500 25L25 25M15 37L22 36M185 13L178 14M183.500 25L175 25M185 37L178 36" />
       </svg>
-      <span className={`${youngSerif.className} relative text-xl group-active:translate-y-[3px]`}>{children}</span>
+      <span className={`${youngSerif.className} relative text-lg group-active:translate-y-[3px]`}>{children}</span>
     </Link>
   );
 }

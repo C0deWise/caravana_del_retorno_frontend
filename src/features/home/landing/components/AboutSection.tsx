@@ -1,4 +1,4 @@
-import { youngSerif } from "../config/fonts.config";
+import { SECTION_TITLE, youngSerif } from "../config/fonts.config";
 import { ABOUT_COPY } from "../config/landing.config";
 import PillarsHouse from "./PillarsHouse";
 import Postcard from "./Postcard";
@@ -25,11 +25,11 @@ export default function AboutSection() {
             <p className="font-semibold text-secondary">{ABOUT_COPY.eyebrow}</p>
             <h2
               id="quienes-somos-title"
-              className={`${youngSerif.className} mt-2 text-balance text-[calc(clamp(2.25rem,4.4vw,4.25rem)*var(--font-scale))] leading-[1.02] tracking-[-0.015em]`}
+              className={`${youngSerif.className} mt-2 text-balance ${SECTION_TITLE}`}
             >
               {ABOUT_COPY.title}
             </h2>
-            <p className="mt-5 max-w-[30ch] text-pretty text-xl font-semibold leading-snug">{ABOUT_COPY.lead}</p>
+            <p className="mt-4 max-w-[32ch] text-pretty text-lg font-semibold leading-snug">{ABOUT_COPY.lead}</p>
           </div>
           <Postcard />
         </div>

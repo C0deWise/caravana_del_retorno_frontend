@@ -1,7 +1,7 @@
 "use client";
 
 import Image from "next/image";
-import { youngSerif } from "../config/fonts.config";
+import { SECTION_TITLE, youngSerif } from "../config/fonts.config";
 import { COLONIES_COPY, INDICATOR_LABELS } from "../config/landing.config";
 import { useLandingData } from "../hooks/useLandingData";
 import PrintBorder from "./PrintBorder";
@@ -39,11 +39,11 @@ export default function CommunitySection() {
         <div>
           <h2
             id="comunidad-title"
-            className={`${youngSerif.className} text-balance text-[calc(clamp(2rem,3.6vw,3.25rem)*var(--font-scale))] leading-[1.05] tracking-[-0.015em]`}
+            className={`${youngSerif.className} text-balance ${SECTION_TITLE}`}
           >
             {COLONIES_COPY.title}
           </h2>
-          <p className="mt-4 max-w-[46ch] text-pretty text-lg leading-relaxed text-text-inverse/90">{COLONIES_COPY.body}</p>
+          <p className="mt-4 max-w-[46ch] text-pretty text-base leading-relaxed text-text-inverse/90">{COLONIES_COPY.body}</p>
 
           {loading ? (
             <div className="mt-6 h-20 animate-pulse rounded-sm bg-text-inverse/10" aria-busy />
@@ -53,7 +53,7 @@ export default function CommunitySection() {
                 {indicators.map((indicator) => (
                   <div key={indicator.label} className="flex flex-col-reverse">
                     <dt className="mt-1 text-base text-text-inverse/85">{indicator.label}</dt>
-                    <dd className={`${youngSerif.className} text-5xl lining-nums leading-none ${indicator.accent}`}>{indicator.value}</dd>
+                    <dd className={`${youngSerif.className} text-4xl lining-nums leading-none ${indicator.accent}`}>{indicator.value}</dd>
                   </div>
                 ))}
               </dl>

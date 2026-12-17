@@ -33,7 +33,7 @@ export default function RoadSign({
   const { board, text } = TONES[tone];
   return (
     <p
-      className={`${youngSerif.className} relative w-fit origin-top-left -rotate-1 px-[2em] pb-[0.55em] pt-[0.5em] text-xl leading-none motion-safe:group-data-[reached]/stop:animate-[sign-swing_1.1s_ease-out] md:text-2xl ${text} ${className}`}
+      className={`${youngSerif.className} relative w-fit origin-top-left -rotate-1 px-[2em] pb-[0.55em] pt-[0.5em] text-lg leading-none motion-safe:group-data-[reached]/stop:animate-[sign-swing_1.1s_ease-out] md:text-xl ${text} ${className}`}
     >
       <svg aria-hidden viewBox="0 0 200 50" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
         <path d={BOARD} fill={board} stroke="#fdf5e4" strokeWidth="5" strokeLinejoin="round" paintOrder="stroke" vectorEffect="non-scaling-stroke" />

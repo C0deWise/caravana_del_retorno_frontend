@@ -26,7 +26,7 @@ const CONTENT = 1152;
 /** Altura de la pantalla (0 a 1) a la que siempre va la chiva. */
 const CHIVA_LINE = 0.58;
 /** Curva con la que el tramo horizontal dobla hacia abajo. */
-const CORNER = 120;
+const CORNER = 100;
 /** Muestras por tramo de curva. */
 const STEPS = 28;
 
@@ -118,7 +118,7 @@ export function useCaravanRoad() {
       height = box.height;
       width = box.width;
       rowY = row?.offsetHeight ? top(row) + row.offsetHeight * 0.66 : 0;
-      gap = wide ? 128 : 74;
+      gap = wide ? 104 : 74;
       startY = wide ? 150 : 110;
       townTop = top(townStart);
       townBottom = townEnd.getBoundingClientRect().bottom - box.top;

@@ -12,8 +12,11 @@ import { useReducedMotion } from "framer-motion";
  *  - `phone`: solo tres, encima del contenido. Centro x en %, separación y ancho
  *    en CSS, porque crecen con el alto de la pantalla para llenar el espacio.
  * En los dos últimos se miden desde el contenido, así nunca lo tapan.
- * Sin `phone` o sin `side`, la foto no sale en ese acomodo. El orden es el de caída: las últimas
- * quedan encima.
+ * Sin `phone` o sin `side`, la foto no sale en ese acomodo.
+ *
+ * Son seis, cada una con una escena distinta, y ninguna baja hasta las lomas: el
+ * pie de la portada queda limpio. El orden es el de caída (las últimas quedan
+ * encima) y alterna izquierda y derecha, para que también se enciendan así.
  */
 interface Memory {
   photo: number;
@@ -29,14 +32,12 @@ interface Memory {
 const PHONE_SIDE_GAP = "clamp(12vw, (100svh - 40rem) * 0.55, 28vw)";
 
 const MEMORIES: readonly Memory[] = [
-  { photo: 2, ratio: "1170/747", tilt: -3, wide: [11, 15, 27], side: "top", phone: [11, PHONE_SIDE_GAP, "52vw"], tablet: [15, 64, 46] },
-  { photo: 14, ratio: "687/490", tilt: 2.5, wide: [84, 14, 20], side: "top", phone: [89, PHONE_SIDE_GAP, "52vw"], tablet: [86, 44, 46] },
-  { photo: 1, ratio: "1170/725", tilt: 2, wide: [4, 66, 23], side: "bottom", tablet: [14, 56, 46] },
-  { photo: 7, ratio: "1170/864", tilt: 3.5, wide: [93, 39, 19] },
-  { photo: 11, ratio: "795/600", tilt: 3, wide: [18, 45, 19], side: "top", phone: [50, "5vw", "clamp(52vw, 27svh, 58vw)"], tablet: [50, 20, 42] },
-  { photo: 12, ratio: "1047/560", tilt: -2.5, wide: [85, 66, 27], side: "bottom", tablet: [87, 44, 46] },
-  { photo: 6, ratio: "1170/863", tilt: -4, wide: [17, 88, 17], side: "bottom", tablet: [50, 22, 42] },
-  { photo: 15, ratio: "690/600", tilt: 4, wide: [95, 92, 17] },
+  { photo: 2, ratio: "1170/747", tilt: -3, wide: [11, 14, 27], side: "top", phone: [11, PHONE_SIDE_GAP, "52vw"], tablet: [15, 64, 46] },
+  { photo: 14, ratio: "687/490", tilt: 2.5, wide: [85, 14, 21], side: "top", phone: [89, PHONE_SIDE_GAP, "52vw"], tablet: [86, 44, 46] },
+  { photo: 1, ratio: "1170/725", tilt: 2, wide: [7, 74, 23], side: "bottom", tablet: [14, 56, 46] },
+  { photo: 12, ratio: "1047/560", tilt: -2.5, wide: [86, 72, 26], side: "bottom", tablet: [87, 44, 46] },
+  { photo: 11, ratio: "795/600", tilt: 3, wide: [19, 44, 19], side: "top", phone: [50, "5vw", "clamp(52vw, 27svh, 58vw)"], tablet: [50, 20, 42] },
+  { photo: 7, ratio: "1170/864", tilt: 3.5, wide: [92, 42, 20], side: "bottom", tablet: [50, 22, 42] },
 ];
 
 /** Bordes cortados a gubia, como las estampas de la página: ninguno queda recto. */
@@ -53,9 +54,8 @@ const LAYOUT_QUERIES = ["(min-width: 768px)", "(min-width: 1024px), (min-width: 
 const STAGGER_MS = 90;
 const FADE_AT_MS = 1700;
 
-/** Cada cuánto un recuerdo se enciende solo, y el salto para alternar de lado. */
+/** Cada cuánto un recuerdo se enciende solo. */
 const GLOW_MS = 2800;
-const GLOW_STEP = 3;
 
 /** Celebración: tiempo entre fotos y pausa con todas a color antes del gris. */
 const PARTY_STEP_MS = 260;
@@ -143,7 +143,7 @@ export default function HeroMemories({ party }: { party: number }) {
     const observer = new IntersectionObserver(([entry]) => {
       window.clearInterval(timer);
       if (!entry.isIntersecting) return;
-      timer = window.setInterval(() => setGlow((g) => (g + GLOW_STEP) % MEMORIES.length), GLOW_MS);
+      timer = window.setInterval(() => setGlow((g) => (g + 1) % MEMORIES.length), GLOW_MS);
     });
     observer.observe(album.current);
     return () => {

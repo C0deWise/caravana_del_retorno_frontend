@@ -56,7 +56,7 @@ export const FIRST_RETURN_YEAR = 1968;
 /** Postal: lo que acompaña a la foto y al texto institucional. */
 export const POSTCARD_COPY = {
   front: "Florencia, Cauca",
-  photoAlt: "Casas del pueblo de Florencia, Cauca",
+  photoAlt: "Día de mercado en la plaza de Florencia, Cauca, en una foto antigua",
   imprint: "Tarjeta postal",
   stampUnit: "años",
   postmark: "FLORENCIA · CAUCA · COLOMBIA · ",
@@ -135,7 +135,7 @@ export const COLONIES_COPY = {
 export const SONG_VIDEO = {
   youtubeId: "DfjcxOFzw24",
   eyebrow: "Somos Pueblo",
-  phrase: "Florencianos que nos transmiten la vuelta a casa.",
+  phrase: "La música nos lleva a revivir recuerdos.",
   iframeTitle: "Regresar a mi pueblo, de Vladimir Meneses",
 };
 
