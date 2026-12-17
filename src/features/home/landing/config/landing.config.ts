@@ -121,24 +121,77 @@ export const SONG_VIDEO = {
   iframeTitle: "Regresar a mi pueblo, de Vladimir Meneses",
 };
 
-/** Otras canciones que hablan del regreso al pueblo (lista de la organización). */
-export const MORE_SONGS_TITLE = "Más canciones del regreso";
-
-/** Canción de la lista; `youtubeId` es su video (`null` si aún no se tiene). */
-export interface SongItem {
+/**
+ * Canciones del disco de vinilo de "Somos Pueblo" (se giran una a una).
+ * La primera es la principal. Las descripciones son un borrador del equipo
+ * de desarrollo: revisarlas con la organización.
+ */
+export interface SongTrack {
   title: string;
   artist: string;
-  youtubeId: string | null;
+  youtubeId: string;
+  description: string;
+  /** Color de la etiqueta del disco y del acento de la canción. */
+  color: string;
 }
 
-export const MORE_SONGS: readonly SongItem[] = [
-  { title: "El retorno soy yo", artist: "Vladimir Meneses", youtubeId: null },
-  { title: "Pa' mi pueblo", artist: "Fierro Duro", youtubeId: "WaWo_1S51_E" },
-  { title: "Pueblito viejo", artist: "Garzón y Collazos", youtubeId: "g2dxLdFw_4c" },
-  { title: "Mi pueblo natal", artist: "Grupo Niche", youtubeId: "ixbIeqcsBUI" },
-  { title: "El regreso", artist: "Efraín Orozco (versión Katie)", youtubeId: "7ZsDu5hY_rY" },
-  { title: "Te invito", artist: "Herencia de Timbiquí", youtubeId: "eaKG17XoQ48" },
-  { title: "Te vengo a canta'", artist: "Grupo Bahía", youtubeId: "xq3M_h8LD_I" },
+export const SONG_TRACKS: readonly SongTrack[] = [
+  {
+    title: "Regresar a mi pueblo",
+    artist: "Vladimir Meneses",
+    youtubeId: SONG_VIDEO.youtubeId,
+    description:
+      "La canción de un florenciano sobre la alegría de volver: el camino de regreso, la familia que espera y el pueblo que no se olvida.",
+    color: "#f28f38",
+  },
+  {
+    title: "Pa' mi pueblo",
+    artist: "Fierro Duro",
+    youtubeId: "WaWo_1S51_E",
+    description: "Un canto al terruño y a las ganas de volver a las calles y a la gente de siempre.",
+    color: "#038c4a",
+  },
+  {
+    title: "Pueblito viejo",
+    artist: "Garzón y Collazos",
+    youtubeId: "g2dxLdFw_4c",
+    description:
+      "Un clásico de la música andina colombiana en la voz del dueto Garzón y Collazos: la nostalgia por el pueblo de la infancia.",
+    color: "#ffb900",
+  },
+  {
+    title: "Mi pueblo natal",
+    artist: "Grupo Niche",
+    youtubeId: "ixbIeqcsBUI",
+    description: "Salsa del Grupo Niche que le canta a la tierra donde uno nació y al deseo de regresar.",
+    color: "#ec1e25",
+  },
+  {
+    title: "El regreso",
+    artist: "Efraín Orozco (versión Katie)",
+    youtubeId: "7ZsDu5hY_rY",
+    description: "Una canción del maestro caucano Efraín Orozco sobre volver a casa, en la versión de Katie.",
+    color: "#5fb3d9",
+  },
+  {
+    title: "Te invito",
+    artist: "Herencia de Timbiquí",
+    youtubeId: "eaKG17XoQ48",
+    description: "Música del Pacífico caucano: una invitación a conocer la tierra, su gente y su fiesta.",
+    color: "#c56cf0",
+  },
+  {
+    title: "Te vengo a canta'",
+    artist: "Grupo Bahía",
+    youtubeId: "xq3M_h8LD_I",
+    description: "Grupo Bahía, referente de la música del Pacífico, con una canción de reencuentro y celebración.",
+    color: "#f28f38",
+  },
+];
+
+/** Canciones mencionadas por la organización que aún no tienen video. */
+export const SONGS_WITHOUT_VIDEO: readonly { title: string; artist: string }[] = [
+  { title: "El retorno soy yo", artist: "Vladimir Meneses" },
 ];
 
 /* ───────────── Próximo Retorno ───────────── */
