@@ -4,8 +4,7 @@ import ValuesTicker from "@/features/home/landing/components/ValuesTicker";
 import AboutSection from "@/features/home/landing/components/AboutSection";
 import CommunitySection from "@/features/home/landing/components/CommunitySection";
 import JourneySection from "@/features/home/landing/components/JourneySection";
-import JoinSection, { FooterGap, SongSection } from "@/features/home/landing/components/JoinSection";
-import PhotoWall from "@/features/home/landing/components/PhotoWall";
+import JoinSection, { FooterSky, SongSection } from "@/features/home/landing/components/JoinSection";
 import { NEXT_RETURN_YEAR } from "@/features/home/landing/config/landing.config";
 
 export const metadata: Metadata = {
@@ -33,7 +32,7 @@ const structuredData = {
 /**
  * Página de Inicio (landing pública), versión dinámica:
  * portada → valores (se anclan abajo) → quiénes somos → pilares → el recorrido
- * del Retorno → muro de fotos → comunidad
+ * del Retorno → comunidad
  * (datos del backend) → canción → cómo ser parte.
  */
 export default function Inicio() {
@@ -48,11 +47,10 @@ export default function Inicio() {
       <ValuesTicker />
       <AboutSection />
       <JourneySection />
-      <PhotoWall />
       <CommunitySection />
       <JoinSection />
       <SongSection />
-      <FooterGap />
+      <FooterSky />
     </div>
   );
 }

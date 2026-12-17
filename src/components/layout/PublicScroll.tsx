@@ -3,6 +3,9 @@
 import { useEffect, useRef } from "react";
 import { usePathname } from "next/navigation";
 
+/** La recarga se atiende una sola vez, al abrir el documento. */
+let reloadHandled = false;
+
 /**
  * Maneja el scroll de la parte pública.
  *
@@ -13,6 +16,8 @@ import { usePathname } from "next/navigation";
  * - Al cambiar de página, vuelve arriba del contenedor.
  * - Si la URL trae ancla (p. ej. `/inicio#quienes-somos`), baja a esa sección,
  *   también cuando el ancla cambia sin cambiar de página.
+ * - Al recargar, empieza arriba: quita el ancla que haya quedado en la URL.
+ *   Un enlace compartido con ancla sí baja a su sección.
  * No pinta nada: solo se ubica dentro del contenedor para encontrarlo.
  */
 export default function PublicScroll() {
@@ -22,6 +27,14 @@ export default function PublicScroll() {
   useEffect(() => {
     const scroller = anchorRef.current?.closest<HTMLElement>(".custom-scrollbar");
     const smooth = !window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+    if (!reloadHandled) {
+      reloadHandled = true;
+      const [navigation] = performance.getEntriesByType("navigation") as PerformanceNavigationTiming[];
+      if (navigation?.type === "reload" && window.location.hash) {
+        window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+      }
+    }
 
     const goToHash = () => {
       const id = decodeURIComponent(window.location.hash.slice(1));

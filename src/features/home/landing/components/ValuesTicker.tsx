@@ -27,7 +27,7 @@ function Band({ paused, onToggle, hidden = false }: { paused: boolean; onToggle:
             {TICKER_LABELS.map((title, i) => (
               <p
                 key={title}
-                className={`${montserrat.className} flex items-center gap-5 whitespace-nowrap text-sm font-bold uppercase text-text-inverse md:text-lg`}
+                className={`${montserrat.className} flex items-center gap-5 whitespace-nowrap text-sm font-bold uppercase text-text-inverse md:text-base`}
               >
                 {title}
                 <span aria-hidden className={STAR_COLORS[i % STAR_COLORS.length]}>✦</span>
@@ -55,16 +55,28 @@ function Band({ paused, onToggle, hidden = false }: { paused: boolean; onToggle:
  * texto va duplicado y cada copia termina con el mismo espacio que hay entre
  * palabras, así el bucle no deja huecos.
  *
- * Siempre anclada en la parte inferior de la pantalla, desde el primer
- * pantallazo hasta el final del footer; nunca sube. La portada descuenta su
- * alto para que, al 100 %, se vean completas la portada y la franja.
+ * No se ve en la portada: entra desde abajo al llegar a "¿Quiénes somos?" y
+ * queda anclada en la parte inferior de la pantalla hasta el final del footer.
  * Se ubica sobre el ancho del contenedor de scroll del layout, y al final de
  * ese contenedor se agrega un espacio de su alto para no tapar el footer.
  */
 export default function ValuesTicker() {
   const [paused, setPaused] = useState(false);
   const [area, setArea] = useState<{ left: number; width: number; scroller: HTMLElement | null } | null>(null);
+  const [pastHero, setPastHero] = useState(false);
   const anchorRef = useRef<HTMLSpanElement>(null);
+
+  // Aparece cuando la portada ya salió de la mitad inferior de la pantalla.
+  useEffect(() => {
+    const hero = document.getElementById("inicio");
+    if (!hero) return;
+    const observer = new IntersectionObserver(([entry]) => setPastHero(!entry.isIntersecting), {
+      root: hero.closest(".custom-scrollbar"),
+      rootMargin: "-50% 0px 0px 0px",
+    });
+    observer.observe(hero);
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const anchor = anchorRef.current;
@@ -106,14 +118,16 @@ export default function ValuesTicker() {
       {area && (
         <section
           aria-label="Nuestros valores"
-          className="fixed bottom-0 z-30 shadow-[0_-8px_24px_rgba(2,64,89,0.25)]"
+          className={`fixed bottom-0 z-30 shadow-[0_-8px_24px_rgba(2,64,89,0.25)] transition-[translate,visibility] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+            pastHero ? "" : "invisible translate-y-full"
+          }`}
           style={{ left: area.left, width: area.width }}
         >
           <Band paused={paused} onToggle={toggle} />
         </section>
       )}
       {/* Espacio al final del contenedor de scroll (después del footer). */}
-      {area?.scroller && createPortal(<div aria-hidden className="h-11 md:h-[60px]" />, area.scroller)}
+      {area?.scroller && createPortal(<div aria-hidden className="h-11 shrink-0 md:h-[60px]" />, area.scroller)}
     </>
   );
 }

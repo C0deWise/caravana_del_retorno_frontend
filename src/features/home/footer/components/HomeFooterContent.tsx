@@ -1,116 +1,90 @@
-import Image from "next/image";
-import FlorenciaMap from "@/components/common/FlorenciaMap";
+import Link from "next/link";
+import { ArrowTopRightOnSquareIcon } from "@heroicons/react/24/solid";
+import FlorenciaMap, { MAPS_URL } from "@/components/common/FlorenciaMap";
 import CroppedLogo, { LOGO_CROQUIS_FLORENCIA } from "@/components/common/CroppedLogo";
 import SocialIcon from "@/components/common/SocialIcon";
-import CopyrightText from "@/components/common/CopyrightText";
+import { homeNavItems } from "@/features/home/header/navbar/config/HomeNavItems";
+import { NavItemType, type NavLinkItem } from "@/features/home/header/navbar/types/navbar.types";
+import { youngSerif } from "@/features/home/landing/config/fonts.config";
+import { PAPER_CUT } from "@/features/home/landing/config/print.config";
+import TeamPostcard from "./TeamPostcard";
+import TownSkyline from "./TownSkyline";
 
-/** Entidades que apoyan el proyecto ("Con el apoyo de"). Logos en `public/apoyo`. */
-const SUPPORTERS = [
-  { name: "CodeWise", logo: "/apoyo/logo-apoyo-codewise.svg" },
-  { name: "Universidad del Cauca", logo: "/apoyo/logo-apoyo-unicauca.svg" },
-];
+/** Los mismos enlaces del menú de arriba (sin el de iniciar sesión). */
+const LINKS = homeNavItems.filter((item): item is NavLinkItem => item.type === NavItemType.LINK);
 
+const HEADING = `${youngSerif.className} text-lg leading-tight text-accent-yellow`;
+
+/**
+ * Footer de la parte pública. La iglesia de la silueta (ver `TownSkyline`) marca
+ * el eje: debajo de ella va la marca, y a los lados, los enlaces y el mapa. Al
+ * final, en la misma línea, la postal del equipo y los créditos.
+ */
 export default function HomeFooterContent() {
   return (
-    <div 
-      className="bg-primary relative z-20 flex flex-col -mt-9 overflow-hidden"
-      style={{
-        WebkitMaskImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 699 35' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg transform='rotate(180 349.5 17.5)'%3E%3Cpath d='M121.358 25.939C69.823 24.413 24.105 20.344 0 0H699C403.142 0 172.894 27.465 121.358 25.939' fill='black'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(black, black)`,
-        WebkitMaskSize: '100% clamp(15px, 2.5vw, 35px), 100% calc(100% - clamp(15px, 2.5vw, 35px) + 1px)',
-        WebkitMaskPosition: 'top, bottom',
-        WebkitMaskRepeat: 'no-repeat',
-        maskImage: `url("data:image/svg+xml,%3Csvg viewBox='0 0 699 35' preserveAspectRatio='none' xmlns='http://www.w3.org/2000/svg'%3E%3Cg transform='rotate(180 349.5 17.5)'%3E%3Cpath d='M121.358 25.939C69.823 24.413 24.105 20.344 0 0H699C403.142 0 172.894 27.465 121.358 25.939' fill='black'/%3E%3C/g%3E%3C/svg%3E"), linear-gradient(black, black)`,
-        maskSize: '100% clamp(15px, 2.5vw, 35px), 100% calc(100% - clamp(15px, 2.5vw, 35px) + 1px)',
-        maskPosition: 'top, bottom',
-        maskRepeat: 'no-repeat',
-      }}
-    >
-      {/* Wrapper para el patrón para no recortar la curva */}
-      <div className="absolute inset-0 pointer-events-none">
-        <Image
-          src="/backgrounds/topography.svg"
-          alt="Topography Pattern"
-          fill
-          className="object-cover opacity-[0.07] mix-blend-overlay"
-          priority
-        />
-      </div>
-
-      {/*
-        Cuatro columnas en escritorio: marca | mapa | apoyo | redes (en
-        vertical, a la derecha). En celular se apilan.
-      */}
-      <div className="relative z-10 mx-auto grid w-full max-w-6xl grid-cols-1 items-center gap-8 px-6 pt-8 pb-5 md:grid-cols-[1.2fr_1fr_1fr_auto] lg:px-12">
-
-        {/* Marca */}
-        <div className="flex w-full flex-col items-center gap-3">
-          <div className="drop-shadow-lg">
-            <CroppedLogo logo={LOGO_CROQUIS_FLORENCIA} className="w-[150px] md:w-[170px]" />
-          </div>
-          <p className="max-w-xs text-center text-sm leading-relaxed text-white/80">
-            Uniendo caminos y construyendo puentes hacia tus raíces.
-          </p>
-        </div>
-
-        {/* Mapa (un poco más grande) */}
-        <div className="flex w-full flex-col items-center gap-3">
-          <h3 className="text-white font-semibold text-sm tracking-wide drop-shadow-md text-center">
-            ¡Encuéntranos en el mapa!
-          </h3>
-          <div className="relative aspect-square w-full max-w-[200px] rounded-2xl border border-white/20 bg-white/5 shadow-2xl backdrop-blur-sm transition-transform duration-500 hover:scale-105 md:max-w-[180px] lg:max-w-[200px]">
-            <div className="absolute inset-2 rounded-2xl overflow-hidden">
-              <FlorenciaMap />
-              <div className="absolute inset-0 ring-1 ring-inset ring-black/10 rounded-2xl pointer-events-none" />
+    <div className="relative -mt-9 text-text-inverse">
+      <TownSkyline />
+      <div className="relative -mt-0.5 bg-primary px-6 pb-6 pt-8 lg:px-10">
+        <div className="mx-auto grid max-w-6xl items-center gap-y-9 sm:grid-cols-2 sm:gap-x-10 lg:grid-cols-[minmax(0,1fr)_25rem_minmax(0,1fr)] lg:gap-x-0">
+          {/* Marca y redes, en el eje de la iglesia */}
+          <div className="flex flex-col items-center text-center sm:col-span-2 lg:order-2 lg:col-span-1 lg:border-x-2 lg:border-dashed lg:border-text-inverse/25 lg:px-8 lg:py-2">
+            <CroppedLogo logo={LOGO_CROQUIS_FLORENCIA} className="w-[190px]" />
+            <p className={`${youngSerif.className} mt-4 max-w-[24ch] text-balance text-xl leading-[1.25]`}>
+              Uniendo caminos y construyendo puentes hacia tus raíces.
+            </p>
+            <div className="mt-4 flex gap-3">
+              <SocialIcon size={44} href="https://facebook.com" src="/social/facebook.svg" label="Facebook" />
+              <SocialIcon size={44} href="https://instagram.com" src="/social/instagram.svg" label="Instagram" />
             </div>
           </div>
-        </div>
 
-        {/* Apoyo */}
-        <div className="flex w-full flex-col items-center gap-3">
-          <h3 className="text-white font-semibold text-sm tracking-wide drop-shadow-md text-center">
-            Con el apoyo de:
-          </h3>
-          <div className="grid w-full max-w-[180px] grid-cols-2 gap-2 md:max-w-[150px] lg:max-w-[160px]">
-            {/* Aliados: logos sobre fondo blanco para que se lean sobre el azul. */}
-            {SUPPORTERS.map((supporter) => (
-              <div
-                key={supporter.name}
-                className="aspect-square rounded-xl bg-white p-2 flex items-center justify-center transition-transform hover:-translate-y-0.5 shadow-xl"
-              >
-                <Image
-                  src={supporter.logo}
-                  alt={supporter.name}
-                  width={240}
-                  height={240}
-                  unoptimized
-                  className="size-full object-contain"
+          {/* Enlaces */}
+          <nav aria-label="Enlaces del pie de página" className="lg:order-1 lg:pr-12">
+            <p className={HEADING}>Recorre la Caravana</p>
+            <ul className="mt-2 grid grid-cols-2 gap-x-4 sm:grid-cols-1">
+              {LINKS.map((item) => (
+                <li key={item.label}>
+                  <Link
+                    href={item.href}
+                    className="inline-flex min-h-11 items-center rounded-sm text-base leading-tight decoration-secondary decoration-2 underline-offset-[6px] hover:underline focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-accent-yellow"
+                  >
+                    {item.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </nav>
+
+          {/* Mapa en una sola tinta; con el cursor recobra el color, como las fotos de la portada. */}
+          <div className="lg:order-3 lg:pl-12">
+            <p className={HEADING}>¡Encuéntranos en el mapa!</p>
+            <div className="group relative isolate mt-3 h-40 w-full sm:h-auto sm:aspect-[4/3] bg-[#fdf5e4]" style={{ clipPath: PAPER_CUT }}>
+              <FlorenciaMap className="grayscale transition-[filter] duration-500 group-hover:grayscale-0" />
+              {["bg-primary mix-blend-lighten", "bg-[#fdf5e4] mix-blend-multiply"].map((ink) => (
+                <span
+                  key={ink}
+                  aria-hidden
+                  className={`pointer-events-none absolute inset-0 z-10 transition-opacity duration-500 group-hover:opacity-0 ${ink}`}
                 />
-              </div>
-            ))}
+              ))}
+            </div>
+            {/* Al tacto el mapa no se arrastra (no atrapa el scroll): se abre en Google Maps. */}
+            <a
+              href={MAPS_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-1 inline-flex min-h-11 items-center gap-2 rounded-sm text-base font-semibold underline decoration-secondary decoration-2 underline-offset-[6px] focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-accent-yellow md:hidden"
+            >
+              Abrir en Google Maps
+              <ArrowTopRightOnSquareIcon className="size-4" aria-hidden />
+            </a>
           </div>
         </div>
 
-        {/* Redes, en vertical a la derecha (en fila en celular) */}
-        <div className="flex flex-row justify-center gap-3 md:flex-col">
-          <SocialIcon
-            size={40}
-            href="https://facebook.com"
-            src="/social/facebook.svg"
-            label="Facebook"
-          />
-          <SocialIcon
-            size={40}
-            href="https://instagram.com"
-            src="/social/instagram.svg"
-            label="Instagram"
-          />
-        </div>
-
-      </div>
-
-      {/* Barra Inferior: Derechos de Autor */}
-      <div className="relative z-10 w-full border-t border-white/10 bg-black/10 backdrop-blur-sm py-2">
-        <CopyrightText className="text-center text-white/60 text-xs font-light tracking-wide" />
+        <TeamPostcard />
+        <p className="mt-5 px-12 text-center text-sm text-text-inverse/85">
+          © {new Date().getFullYear()} Caravana del Retorno · Florencia, Cauca
+        </p>
       </div>
     </div>
   );

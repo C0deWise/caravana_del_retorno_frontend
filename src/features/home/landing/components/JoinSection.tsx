@@ -1,118 +1,90 @@
+import Image from "next/image";
 import Link from "next/link";
 import { ArrowRightIcon } from "@heroicons/react/24/solid";
-import { kalam } from "../config/fonts.config";
+import { SECTION_TITLE, youngSerif } from "../config/fonts.config";
 import { JOIN_COPY, SONG_VIDEO } from "../config/landing.config";
-import { CURVED_TOP, SECTION_TOP, UNDER_CURVE } from "../config/sections.config";
-import WaveEdge from "./WaveEdge";
+import PrintBorder from "./PrintBorder";
+import RibbonLink from "./RibbonLink";
+import SongVinyl from "./SongVinyl";
+import RoadSign from "./journey/RoadSign";
 
 /**
- * Color de cada opción para participar (todas con letra blanca). Se usa rojo
- * en vez de amarillo porque el blanco sobre amarillo casi no se lee.
+ * "Cómo ser parte": la chiva espera con las puertas abiertas y, al lado, las
+ * tres formas de subirse. Todos están invitados; quien es de Florencia y
+ * necesita alojamiento se une a su colonia (la acción principal); si no la
+ * encuentra, escribe para crear una nueva.
  */
-const OPTION_STYLE = ["bg-accent-red", "bg-secondary", "bg-accent-green"];
-
-/**
- * La canción del regreso (YouTube en modo privacidad, carga diferida), sobre
- * azul a todo el ancho. Va al final de la página, antes de una franja blanca
- * (`FooterGap`) que separa su azul del azul del footer.
- */
-export function SongSection() {
+export default function JoinSection() {
   return (
-    <section aria-labelledby="cancion-title" className={`${CURVED_TOP} bg-primary ${SECTION_TOP} text-text-inverse ${UNDER_CURVE}`}>
-      <WaveEdge className="text-primary" />
-      <div className="mx-auto flex max-w-4xl flex-col items-center gap-6 px-6 text-center lg:px-12">
-        <div className="flex flex-col items-center gap-3">
-          <p className="text-xs font-bold uppercase tracking-[0.18em] text-accent-yellow">{SONG_VIDEO.eyebrow}</p>
-          <h2 id="cancion-title" className={`${kalam.className} text-3xl font-bold md:text-4xl`}>
-            {SONG_VIDEO.phrase}
+    <section id="como-ser-parte" aria-labelledby="ser-parte-title" className="bg-[#fdf5e4] pb-16 pt-14 text-primary md:pb-20 md:pt-16">
+      <div className="mx-auto grid max-w-6xl gap-8 px-6 lg:grid-cols-[minmax(0,6fr)_minmax(0,5fr)] lg:items-center lg:gap-14 lg:px-10">
+        <div>
+          <RoadSign tone="orange">{JOIN_COPY.eyebrow}</RoadSign>
+          <h2
+            id="ser-parte-title"
+            className={`${youngSerif.className} mt-4 text-balance ${SECTION_TITLE}`}
+          >
+            {JOIN_COPY.title}
           </h2>
+          <Image src="/home/viaje/sube.svg" alt="" width={1000} height={560} unoptimized className="mt-5 h-auto w-full" />
         </div>
-        <div className="aspect-video w-full overflow-hidden rounded-[1.75rem] shadow-2xl">
-          <iframe
-            src={`https://www.youtube-nocookie.com/embed/${SONG_VIDEO.youtubeId}?rel=0`}
-            title={SONG_VIDEO.iframeTitle}
-            loading="lazy"
-            allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share"
-            referrerPolicy="strict-origin-when-cross-origin"
-            allowFullScreen
-            className="size-full border-0"
-          />
-        </div>
+
+        <ul>
+          {JOIN_COPY.options.map((option, i) => (
+            <li key={option.title} className={`py-6 ${i ? "border-t-[3px] border-dashed border-[#f0c98c]" : "lg:pt-0"}`}>
+              <h3 className={`${youngSerif.className} text-xl leading-tight md:text-[calc(1.375rem*var(--font-scale))]`}>{option.title}</h3>
+              <p className="mt-2 max-w-[52ch] text-pretty text-base leading-relaxed text-text">{option.text}</p>
+              {option.cta &&
+                (option.cta.primary ? (
+                  <RibbonLink href={option.cta.href} className="mt-5">
+                    {option.cta.label}
+                  </RibbonLink>
+                ) : (
+                  <Link
+                    href={option.cta.href}
+                    className="group mt-2 inline-flex min-h-11 items-center gap-2 rounded-sm text-base font-semibold focus-visible:outline-[3px] focus-visible:outline-offset-2 focus-visible:outline-primary"
+                  >
+                    <span className="underline decoration-secondary decoration-2 underline-offset-[6px]">{option.cta.label}</span>
+                    <ArrowRightIcon aria-hidden className="size-4 transition-transform group-hover:translate-x-1" />
+                  </Link>
+                ))}
+            </li>
+          ))}
+        </ul>
       </div>
     </section>
   );
 }
 
 /**
- * "Cómo ser parte" (fondo blanco que entra en olas): todos están invitados;
- * quien es de Florencia y necesita alojamiento se une a su colonia; si no la
- * encuentra, contacta a la presidenta o a un presidente de colonia para crear
- * una nueva.
+ * "Somos Pueblo", al final de la página: las canciones del regreso en un
+ * tocadiscos, con sus carátulas (ver `SongVinyl`).
  */
-export default function JoinSection() {
+export function SongSection() {
   return (
-      <section id="como-ser-parte" aria-labelledby="ser-parte-title" className={`${CURVED_TOP} bg-bg ${SECTION_TOP} ${UNDER_CURVE}`}>
-        <WaveEdge className="text-bg" flip />
-        <div className="mx-auto flex max-w-5xl flex-col gap-6 px-6 lg:px-12">
-          <div>
-            <p className="mb-2 text-xs font-bold uppercase tracking-[0.18em] text-secondary">{JOIN_COPY.eyebrow}</p>
-            <h2 id="ser-parte-title" className={`${kalam.className} text-3xl font-bold text-primary md:text-4xl`}>
-              {JOIN_COPY.title}
-            </h2>
-          </div>
-
-          <ul className="grid gap-5 md:grid-cols-3">
-            {JOIN_COPY.options.map((option, i) => (
-              <li
-                key={option.title}
-                className={`flex flex-col gap-3 rounded-[1.75rem] p-6 text-text-inverse [text-shadow:0_1px_2px_rgba(0,0,0,0.2)] transition-transform duration-200 hover:-translate-y-0.5 ${OPTION_STYLE[i]}`}
-              >
-                <h3 className="text-xl font-bold">{option.title}</h3>
-                <p className="text-base leading-relaxed">{option.text}</p>
-                {option.cta && (
-                  <Link
-                    href={option.cta.href}
-                    className="group mt-auto inline-flex w-fit items-center gap-2 rounded-full bg-primary py-1.5 pl-5 pr-1.5 font-bold text-text-inverse transition-colors hover:bg-[#01283a]"
-                  >
-                    {option.cta.label}
-                    <span className="flex size-8 items-center justify-center rounded-full bg-bg text-primary transition-transform group-hover:translate-x-0.5">
-                      <ArrowRightIcon className="size-4" aria-hidden />
-                    </span>
-                  </Link>
-                )}
-              </li>
-            ))}
-          </ul>
-
+    <section
+      aria-labelledby="cancion-title"
+      className="relative overflow-hidden bg-primary bg-[url(/home/talla.svg)] pb-14 pt-14 text-text-inverse md:pt-16"
+    >
+      <PrintBorder side="top" />
+      <div className="mx-auto max-w-6xl px-6 lg:px-10">
+        <div className="mb-7 items-baseline gap-8 md:flex">
+          <h2
+            id="cancion-title"
+            className={`${youngSerif.className} shrink-0 ${SECTION_TITLE}`}
+          >
+            {SONG_VIDEO.eyebrow}
+          </h2>
+          <p className="mt-2 text-pretty text-base text-text-inverse/90 md:mt-0 md:text-lg">{SONG_VIDEO.phrase}</p>
         </div>
+        <SongVinyl />
+      </div>
+      <PrintBorder side="bottom" />
     </section>
   );
 }
 
-/**
- * Curva del footer (misma forma que su máscara en `HomeFooterContent`), en un
- * lienzo de 699 × 35 que se estira al ancho.
- */
-const FOOTER_CURVE =
-  "M121.358 25.939C69.823 24.413 24.105 20.344 0 0H699C403.142 0 172.894 27.465 121.358 25.939";
-
-/**
- * Franja blanca delgada, sin contenido, entre la canción (azul) y el footer
- * (azul), para que no se pegue azul con azul. Su borde de arriba repite la
- * curva del footer, así las dos curvas del final se ven iguales.
- */
-export function FooterGap() {
-  return (
-    <div aria-hidden className={`${CURVED_TOP} h-20 bg-bg md:h-24`}>
-      <svg
-        viewBox="0 0 699 35"
-        preserveAspectRatio="none"
-        className="pointer-events-none absolute inset-x-0 bottom-[calc(100%-1px)] h-[clamp(15px,2.5vw,35px)] w-full text-bg"
-      >
-        <g transform="rotate(180 349.5 17.5)">
-          <path d={FOOTER_CURVE} fill="currentColor" />
-        </g>
-      </svg>
-    </div>
-  );
+/** Franja de papel sobre la que se recorta la silueta del pueblo, en el borde del footer. */
+export function FooterSky() {
+  return <div aria-hidden className="h-16 bg-[#fdf5e4] md:h-20" />;
 }
