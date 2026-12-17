@@ -41,12 +41,32 @@ export function SongSection() {
         <div className="flex w-full flex-col items-center gap-3">
           <h3 className="text-sm font-bold uppercase tracking-[0.14em] text-accent-yellow">{MORE_SONGS_TITLE}</h3>
           <ul className="flex flex-wrap justify-center gap-2">
-            {MORE_SONGS.map((song) => (
-              <li key={song.title} className="rounded-full bg-text-inverse/10 px-4 py-1.5 text-sm ring-1 ring-text-inverse/20">
-                <span className="font-semibold">{song.title}</span>
-                <span className="text-text-inverse/80"> · {song.artist}</span>
-              </li>
-            ))}
+            {MORE_SONGS.map((song) => {
+              const label = (
+                <>
+                  <span className="font-semibold">{song.title}</span>
+                  <span className="text-text-inverse/80"> · {song.artist}</span>
+                </>
+              );
+              const chip = "block rounded-full bg-text-inverse/10 px-4 py-1.5 text-sm ring-1 ring-text-inverse/20";
+              return (
+                <li key={song.title}>
+                  {song.url ? (
+                    <a
+                      href={song.url}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      aria-label={`${song.title}, de ${song.artist} (abre YouTube en otra pestaña)`}
+                      className={`${chip} transition-colors hover:bg-text-inverse/20 focus-visible:outline-2 focus-visible:outline-accent-yellow`}
+                    >
+                      {label}
+                    </a>
+                  ) : (
+                    <span className={chip}>{label}</span>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         </div>
       </div>

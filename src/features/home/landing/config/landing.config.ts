@@ -124,14 +124,21 @@ export const SONG_VIDEO = {
 /** Otras canciones que hablan del regreso al pueblo (lista de la organización). */
 export const MORE_SONGS_TITLE = "Más canciones del regreso";
 
-export const MORE_SONGS: readonly { title: string; artist: string }[] = [
-  { title: "El retorno soy yo", artist: "Vladimir Meneses" },
-  { title: "Pa' mi pueblo", artist: "Fierro Duro" },
-  { title: "Pueblito viejo", artist: "Garzón y Collazos" },
-  { title: "Mi pueblo natal", artist: "Grupo Niche" },
-  { title: "El regreso", artist: "Efraín Orozco" },
-  { title: "Te invito", artist: "Herencia de Timbiquí" },
-  { title: "Te vengo a canta'", artist: "Grupo Bahía" },
+/** Canción de la lista; `url` es su video en YouTube (`null` si aún no se tiene). */
+export interface SongItem {
+  title: string;
+  artist: string;
+  url: string | null;
+}
+
+export const MORE_SONGS: readonly SongItem[] = [
+  { title: "El retorno soy yo", artist: "Vladimir Meneses", url: null },
+  { title: "Pa' mi pueblo", artist: "Fierro Duro", url: "https://www.youtube.com/watch?v=WaWo_1S51_E" },
+  { title: "Pueblito viejo", artist: "Garzón y Collazos", url: "https://www.youtube.com/watch?v=g2dxLdFw_4c" },
+  { title: "Mi pueblo natal", artist: "Grupo Niche", url: "https://www.youtube.com/watch?v=ixbIeqcsBUI" },
+  { title: "El regreso", artist: "Efraín Orozco (versión Katie)", url: "https://www.youtube.com/watch?v=7ZsDu5hY_rY" },
+  { title: "Te invito", artist: "Herencia de Timbiquí", url: "https://www.youtube.com/watch?v=eaKG17XoQ48" },
+  { title: "Te vengo a canta'", artist: "Grupo Bahía", url: "https://www.youtube.com/watch?v=xq3M_h8LD_I" },
 ];
 
 /* ───────────── Próximo Retorno ───────────── */
