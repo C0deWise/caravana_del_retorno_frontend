@@ -4,8 +4,9 @@ import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
 import { PauseIcon, PlayIcon } from "@heroicons/react/24/solid";
 
-/** La cinta pasa por dos filas, y cada una la lleva dos veces para que no tenga fin. */
-const ROWS = [0, 1];
+/** La ida, arriba, mira a la derecha; la vuelta, abajo, es el mismo desfile mirando a la izquierda. */
+const ROWS = ["desfile", "desfile-vuelta"] as const;
+/** Cada fila lleva el dibujo dos veces, para que la cinta no tenga fin. */
 const COPIES = [0, 1];
 
 /** Lo que tarda el desfile completo en dar la vuelta, en segundos. */
@@ -14,8 +15,8 @@ const LOOP_S = 60;
 const SCROLL_PUSH = 0.6;
 
 /**
- * El desfile del Retorno: una sola cinta sin fin, partida en dos filas. Lo que
- * sale por la derecha de arriba entra por la izquierda de abajo.
+ * El desfile del Retorno: una sola cinta que dobla en la orilla. Arriba marcha
+ * hacia la derecha; lo que sale por ahí baja y se devuelve hacia la izquierda.
  *
  * Marcha sola mientras está en pantalla, y el scroll la empuja. Se puede pausar
  * con el botón; con movimiento reducido queda quieta y se recorre con el dedo.
@@ -44,10 +45,13 @@ export default function ParadeBelt() {
     const place = () => {
       const strip = rows[0].offsetWidth / COPIES.length;
       if (!strip) return 0;
-      rows.forEach((row, i) => {
-        const from = (((belt.clientWidth * i - travelRef.current) % strip) + strip) % strip;
-        row.style.transform = `translate3d(${(-from).toFixed(1)}px, 0, 0)`;
-      });
+      const shift = (row: HTMLElement, from: number) => {
+        row.style.transform = `translate3d(${(-(((from % strip) + strip) % strip)).toFixed(1)}px, 0, 0)`;
+      };
+      const [going, returning] = rows;
+      shift(going, -travelRef.current);
+      // El dibujo de vuelta está en espejo: su orilla derecha sigue justo donde termina la ida.
+      shift(returning, travelRef.current - belt.clientWidth * 2);
       return strip;
     };
 
@@ -110,7 +114,7 @@ export default function ParadeBelt() {
               {COPIES.map((copy) => (
                 <Image
                   key={copy}
-                  src="/home/viaje/desfile.svg"
+                  src={`/home/viaje/${row}.svg`}
                   alt=""
                   width={6930}
                   height={414}
