@@ -19,15 +19,26 @@ export const CONTACT_COPY = {
 
 export const CONTACTS: readonly ContactPerson[] = [
   {
-    key: "presidencia",
-    role: "Presidenta",
+    key: "coordinacion",
+    role: "Coordinador General",
     scope: "Caravana del Retorno",
-    name: "Andrea Montilla",
+    name: "Nereo Montilla",
     description:
       "Lidera la organización general de la Caravana del Retorno y coordina a las colonias y al comité organizador.",
     email: null,
     photo: null,
     accent: "primary",
+  },
+  {
+    key: "colonia-bogota",
+    role: "Presidente de Colonia",
+    scope: "Colonia Bogotá",
+    name: "Andrea Ramírez Montilla",
+    description:
+      "Gestiona los retornantes y las publicaciones de la colonia de florencianos en Bogotá.",
+    email: "ramirezmontilla@gmail.com",
+    photo: null,
+    accent: "accent-yellow",
   },
   {
     key: "colonia-cali",
@@ -52,15 +63,15 @@ export const CONTACTS: readonly ContactPerson[] = [
     accent: "accent-green",
   },
   {
-    key: "colonia-bogota",
+    key: "colonia-medellin",
     role: "Presidente de Colonia",
-    scope: "Colonia Bogotá",
-    name: null,
+    scope: "Colonia Medellín",
+    name: "Laura Montilla",
     description:
-      "Gestiona los retornantes y las publicaciones de la colonia de florencianos en Bogotá.",
+      "Gestiona los retornantes y las publicaciones de la colonia de florencianos en Medellín.",
     email: null,
     photo: null,
-    accent: "accent-yellow",
+    accent: "secondary",
   },
   {
     key: "comite-florencia",
